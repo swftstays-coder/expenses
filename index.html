@@ -61,6 +61,7 @@ table{border-collapse:collapse;font-size:14px;white-space:nowrap}
 th,td{border:1px solid var(--line);padding:8px 10px;text-align:start}
 th{background:var(--soft)}
 td button{border:0;background:none;color:var(--err)}
+#addC{border:1px solid var(--g);border-radius:10px;background:none;color:var(--g);font-weight:600;padding:0 16px;margin-top:12px}#addC[hidden]{display:none}.ln{display:flex;border:1px solid var(--line);border-radius:10px;background:var(--soft);margin-bottom:6px}.ln.on{border-color:var(--g);box-shadow:inset 0 0 0 1px var(--g)}.ln button{background:none;border:0;padding:10px 12px}.ln button:first-child{flex:1;min-width:0;display:flex;justify-content:space-between;gap:12px;text-align:start}.ln b{white-space:nowrap}#tot{display:flex;justify-content:space-between;margin:10px 0 0;font-weight:700}
 .pic{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
 .pic label,#picP{display:inline-flex;align-items:center;min-height:48px;padding:0 16px;border:1px solid var(--g);border-radius:10px;color:var(--g);font-weight:600;cursor:pointer}
 #picP{background:none}#picP[hidden]{display:none}.pic label:focus-within{outline:3px solid var(--g);outline-offset:2px}
@@ -81,12 +82,13 @@ dialog img{display:block;max-width:100%;max-height:74vh;margin:auto}
   <div class="st" id="st0"></div>
   <div class="st" id="edB" hidden><p data-t="edN"></p><button type="button" class="link" id="edX" data-t="edX"></button></div>
   <section data-f="date"><h2><b data-t="date">Date</b><span></span></h2><div class="chips" id="dateC"></div><div id="cal" hidden></div></section>
+  <section id="linS" hidden><h2><b data-t="lines"></b></h2><div id="linC"></div><p id="tot"></p></section>
   <section data-f="category"><h2><b data-t="category">Category</b><span></span></h2><input id="qc" autocomplete="off" type="search" hidden><div class="chips" id="catC"></div><div id="pickC"></div></section>
   <section data-f="listing"><h2><b data-t="listing">Listing name</b><span></span></h2>
     <input id="q" autocomplete="off" type="search"><div id="lstC"></div>
     <button class="link gap" id="split" type="button"></button></section>
   <section data-f="what"><h2><b data-t="what">Description</b><span></span></h2><div class="chips" id="sugC"></div><input class="gap" id="what" autocomplete="off"><p class="note" id="prev"></p></section>
-  <section data-f="cost"><h2><b data-t="cost">Cost (EGP)</b><span></span></h2><input id="cost" inputmode="decimal" autocomplete="off" placeholder="0" dir="ltr"><p class="note" id="each"></p></section>
+  <section data-f="cost"><h2><b data-t="cost">Cost (EGP)</b><span></span></h2><input id="cost" inputmode="decimal" autocomplete="off" placeholder="0" dir="ltr"><p class="note" id="each"></p><button type="button" id="addC" data-t="addC" hidden></button></section>
   <section data-f="paidBy"><h2><b data-t="paidBy">Paid by</b><span></span></h2><p class="note" id="payN" style="margin-top:0"></p><div class="chips" id="payC"></div><button class="link" id="payO" type="button"></button></section>
   <section data-f="method"><h2><b data-t="method">Payment method</b><span></span></h2><div class="chips" id="metC"></div></section>
   <section><h2><b id="picT"></b></h2><div class="pic"><button type="button" class="see link" data-k="see" id="thumb" hidden><img alt=""></button><label><span id="picL"></span><input type="file" accept="image/*" id="photo"></label><button type="button" id="picP" hidden></button><button type="button" class="link" id="picX" hidden></button></div><p class="note" id="picE"></p></section>
@@ -104,8 +106,8 @@ dialog img{display:block;max-width:100%;max-height:74vh;margin:auto}
 {
 const $=i=>document.getElementById(i), esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const T={
- en:{title:'Swft expenses',date:'Date',category:'Category',listing:'Listing name',what:'Description',cost:'Cost (EGP)',paidBy:'Paid by',method:'Payment method',today:'Today',other:'Other date',area:'Other areas',more:'More',less:'Less',q:'Search: vil, brazil 24, 122A',none:'No listing matches',qc:'Search: clean, internet, tips',noneC:'No category matches',split:'+ Split with another unit',splitOn:'Tap every unit that shares this cost',whatP:'What was it for?',whatB:'Type what you bought',saved:'Saved as:',each:'each, saved as',rows:'rows',save:'Save expense',need:'Required',ok:'Saved',again:'Add another',fin:'Done',finT:'All done',finN:'The expense is recorded. You can close the page.',edit:'Something wrong? Edit this expense',edN:'You are editing a saved expense. It stays as it was until you save.',edX:'Leave it as it was',edS:'Save the edit',sheet:'Sheet',form:'Form',sheetT:'Saved expenses',sheetN:'Expenses saved on this phone. The same rows go to the Google Sheet.',busy:'Sending to the Google Sheet…',inS:'In the Google Sheet.',openS:'Open the Google Sheet',wait:'Not in the Google Sheet yet: {n}. Safe on this phone.',try:'Send now',fail:'Could not reach the Google Sheet. Check the internet and send again.',key:'This link does not work any more. Ask the office for a new one.',nokey:'Open the personal link you received on WhatsApp.',load:'Opening…',noNet:'No internet. Connect and try again.',retry:'Try again',noPic:'A receipt photo has not uploaded yet.',sent:'In sheet',yesS:'Yes',noS:'Waiting',empty:'No expenses yet. Save one and it shows here.',del:'Delete',paused:'paused',pic:'Receipt photo',add:'Add receipt photo',chg:'Change photo',rem:'Remove',paste:'Paste',noPic:'No picture to paste. Copy the screenshot first, then tap Paste.',picBad:'This photo could not be opened. Try a screenshot or another photo.',close:'Close',rec:'Receipt',yes:'Attached',no:'None',dark:'Dark display',light:'Light display',sending:'Sending…',unsent:'Not sent yet: {n}. Safe on this phone.',noPic2:'The expense was sent, but the photo has not uploaded yet.',miss:'Please complete the form first. Missing: ',prevM:'Previous month',nextM:'Next month',byMe:'Saved under your name: ',oth:'Paid from someone else\'s money',mine:'Back to my name'},
- ar:{title:'مصاريف سويفت',date:'التاريخ',category:'النوع',listing:'الشقة',what:'الوصف',cost:'المبلغ (جنيه)',paidBy:'مين دفع',method:'طريقة الدفع',today:'النهارده',other:'تاريخ تاني',area:'مناطق تانية',more:'المزيد',less:'أقل',q:'ابحث: فيليدج أو البرازيل أو 122A',none:'مفيش شقة بالاسم ده',qc:'ابحث: تنضيف أو إنترنت أو إكراميات',noneC:'مفيش نوع بالاسم ده',split:'+ قسّم على شقة تانية',splitOn:'اختار كل الشقق اللي عليها المبلغ',whatP:'المصروف ده كان لإيه؟',whatB:'اكتب اشتريت إيه',saved:'هيتسجل:',each:'لكل شقة، عدد السطور:',rows:'',save:'احفظ المصروف',need:'مطلوب',ok:'اتحفظ',again:'ضيف مصروف تاني',fin:'تمام كده',finT:'تمام، اتسجل',finN:'المصروف اتسجل. تقدر تقفل الصفحة.',edit:'في حاجة غلط؟ عدّل المصروف ده',edN:'إنت بتعدّل مصروف محفوظ. هيفضل زي ما هو لحد ما تحفظ التعديل.',edX:'سيبه زي ما كان',edS:'احفظ التعديل',sheet:'الشيت',form:'الفورم',sheetT:'المصاريف المحفوظة',sheetN:'المصاريف المحفوظة على الموبايل ده. نفس السطور بتروح للشيت.',busy:'بيتبعت للشيت…',inS:'وصل للشيت.',openS:'افتح الشيت',wait:'لسه ما وصلش للشيت: {n}. محفوظ على الموبايل.',try:'ابعت دلوقتي',fail:'مش عارف أوصل للشيت. اتأكد من النت وابعت تاني.',key:'اللينك ده مبقاش شغال. اطلب لينك جديد من المكتب.',nokey:'افتح اللينك بتاعك اللي جالك على الواتساب.',load:'بيفتح…',noNet:'مفيش نت. اتوصل بالنت وجرّب تاني.',retry:'جرّب تاني',noPic:'في صورة فاتورة لسه ما اترفعتش.',sent:'في الشيت',yesS:'أيوه',noS:'مستني',empty:'لسه مفيش مصاريف. احفظ واحد وهيظهر هنا.',del:'مسح',paused:'متوقفة',pic:'صورة الفاتورة',add:'ضيف صورة الفاتورة',chg:'غيّر الصورة',rem:'شيل الصورة',paste:'لصق',noPic:'مفيش صورة منسوخة. انسخ السكرين شوت الأول وبعدين دوس لصق.',picBad:'الصورة مش بتفتح. جرّب سكرين شوت أو صورة تانية.',close:'اقفل',rec:'الفاتورة',yes:'موجودة',no:'مفيش',dark:'عرض غامق',light:'عرض فاتح',sending:'بيتبعت…',unsent:'لسه ما اتبعتش: {n}. محفوظ على الموبايل.',noPic2:'المصروف اتبعت بس الصورة لسه ما اترفعتش.',miss:'من فضلك كمّل الفورم الأول. ناقص: ',prevM:'الشهر اللي فات',nextM:'الشهر اللي جاي',byMe:'هيتسجل باسمك: ',oth:'اتدفع من فلوس حد تاني',mine:'رجّعه باسمي'}};
+ en:{title:'Swft expenses',date:'Date',category:'Category',listing:'Listing name',what:'Description',cost:'Cost (EGP)',paidBy:'Paid by',method:'Payment method',today:'Today',other:'Other date',area:'Other areas',more:'More',less:'Less',q:'Search: vil, brazil 24, 122A',none:'No listing matches',qc:'Search: clean, internet, tips',noneC:'No category matches',split:'+ Split with another unit',splitOn:'Tap every unit that shares this cost',whatP:'What was it for?',whatB:'Type what you bought',saved:'Saved as:',each:'each, saved as',rows:'rows',save:'Save expense',addC:'+ Add another cost',lines:'Costs in this payment',total:'Total',saveN:'Save {n} expenses',delL:'Remove this cost',need:'Required',ok:'Saved',again:'Add another',fin:'Done',finT:'All done',finN:'The expense is recorded. You can close the page.',edit:'Something wrong? Edit this expense',edN:'You are editing a saved expense. It stays as it was until you save.',edX:'Leave it as it was',edS:'Save the edit',sheet:'Sheet',form:'Form',sheetT:'Saved expenses',sheetN:'Expenses saved on this phone. The same rows go to the Google Sheet.',busy:'Sending to the Google Sheet…',inS:'In the Google Sheet.',openS:'Open the Google Sheet',wait:'Not in the Google Sheet yet: {n}. Safe on this phone.',try:'Send now',fail:'Could not reach the Google Sheet. Check the internet and send again.',key:'This link does not work any more. Ask the office for a new one.',nokey:'Open the personal link you received on WhatsApp.',load:'Opening…',noNet:'No internet. Connect and try again.',retry:'Try again',noPic:'A receipt photo has not uploaded yet.',sent:'In sheet',yesS:'Yes',noS:'Waiting',empty:'No expenses yet. Save one and it shows here.',del:'Delete',paused:'paused',pic:'Receipt photo',add:'Add receipt photo',chg:'Change photo',rem:'Remove',paste:'Paste',noPic:'No picture to paste. Copy the screenshot first, then tap Paste.',picBad:'This photo could not be opened. Try a screenshot or another photo.',close:'Close',rec:'Receipt',yes:'Attached',no:'None',dark:'Dark display',light:'Light display',sending:'Sending…',unsent:'Not sent yet: {n}. Safe on this phone.',noPic2:'The expense was sent, but the photo has not uploaded yet.',miss:'Please complete the form first. Missing: ',prevM:'Previous month',nextM:'Next month',byMe:'Saved under your name: ',oth:'Paid from someone else\'s money',mine:'Back to my name'},
+ ar:{title:'مصاريف سويفت',date:'التاريخ',category:'النوع',listing:'الشقة',what:'الوصف',cost:'المبلغ (جنيه)',paidBy:'مين دفع',method:'طريقة الدفع',today:'النهارده',other:'تاريخ تاني',area:'مناطق تانية',more:'المزيد',less:'أقل',q:'ابحث: فيليدج أو البرازيل أو 122A',none:'مفيش شقة بالاسم ده',qc:'ابحث: تنضيف أو إنترنت أو إكراميات',noneC:'مفيش نوع بالاسم ده',split:'+ قسّم على شقة تانية',splitOn:'اختار كل الشقق اللي عليها المبلغ',whatP:'المصروف ده كان لإيه؟',whatB:'اكتب اشتريت إيه',saved:'هيتسجل:',each:'لكل شقة، عدد السطور:',rows:'',save:'احفظ المصروف',addC:'+ ضيف مبلغ تاني من نفس الدفعة',lines:'المبالغ في الدفعة دي',total:'الإجمالي',saveN:'احفظ المصاريف ({n})',delL:'شيل المبلغ ده',need:'مطلوب',ok:'اتحفظ',again:'ضيف مصروف تاني',fin:'تمام كده',finT:'تمام، اتسجل',finN:'المصروف اتسجل. تقدر تقفل الصفحة.',edit:'في حاجة غلط؟ عدّل المصروف ده',edN:'إنت بتعدّل مصروف محفوظ. هيفضل زي ما هو لحد ما تحفظ التعديل.',edX:'سيبه زي ما كان',edS:'احفظ التعديل',sheet:'الشيت',form:'الفورم',sheetT:'المصاريف المحفوظة',sheetN:'المصاريف المحفوظة على الموبايل ده. نفس السطور بتروح للشيت.',busy:'بيتبعت للشيت…',inS:'وصل للشيت.',openS:'افتح الشيت',wait:'لسه ما وصلش للشيت: {n}. محفوظ على الموبايل.',try:'ابعت دلوقتي',fail:'مش عارف أوصل للشيت. اتأكد من النت وابعت تاني.',key:'اللينك ده مبقاش شغال. اطلب لينك جديد من المكتب.',nokey:'افتح اللينك بتاعك اللي جالك على الواتساب.',load:'بيفتح…',noNet:'مفيش نت. اتوصل بالنت وجرّب تاني.',retry:'جرّب تاني',noPic:'في صورة فاتورة لسه ما اترفعتش.',sent:'في الشيت',yesS:'أيوه',noS:'مستني',empty:'لسه مفيش مصاريف. احفظ واحد وهيظهر هنا.',del:'مسح',paused:'متوقفة',pic:'صورة الفاتورة',add:'ضيف صورة الفاتورة',chg:'غيّر الصورة',rem:'شيل الصورة',paste:'لصق',noPic:'مفيش صورة منسوخة. انسخ السكرين شوت الأول وبعدين دوس لصق.',picBad:'الصورة مش بتفتح. جرّب سكرين شوت أو صورة تانية.',close:'اقفل',rec:'الفاتورة',yes:'موجودة',no:'مفيش',dark:'عرض غامق',light:'عرض فاتح',sending:'بيتبعت…',unsent:'لسه ما اتبعتش: {n}. محفوظ على الموبايل.',noPic2:'المصروف اتبعت بس الصورة لسه ما اترفعتش.',miss:'من فضلك كمّل الفورم الأول. ناقص: ',prevM:'الشهر اللي فات',nextM:'الشهر اللي جاي',byMe:'هيتسجل باسمك: ',oth:'اتدفع من فلوس حد تاني',mine:'رجّعه باسمي'}};
 // [value saved to the sheet, Arabic label, quick descriptions [saved text, Arabic label]]
 const norm=v=>v.toLowerCase().replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي');
 const CAT=[['Cleaning','تنضيف',[['clean','تنضيف'],['dusting','تلميع خفيف'],['carpet dry cleaning','غسيل سجاد']]],['Linens','مغسلة',[['laundry','غسيل'],['dry clean laundry','دراي كلين'],['linens','مفروشات']]],['Consumables','مشتريات',[]],['Maintenance','صيانة',[['plumber labour','سباك'],['electrician labour','كهربائي'],['AC maintenance','صيانة تكييف'],['key copies','نسخ مفاتيح']]],['Internet','إنترنت',[['net recharge','شحن نت'],['net bill','فاتورة نت'],['landline bill','فاتورة أرضي']]],['Electricity','كهربا',[['electricity recharge','شحن كهربا'],['electricity bill','فاتورة كهربا']]],['Furniture','أثاث وتجهيزات',[['cleaning mops','مساحات'],['wall hanger','شماعة حائط'],['lamps','لمض']]],['Registration','تسجيل وعقود',[['registration','تسجيل'],['contract photocopies','تصوير عقود']]],['Travel expenses','مواصلات',[['Uber transport','أوبر'],['delivery','توصيل']]],['Tips ','إكراميات',[['porter tip','إكرامية بواب'],['garbage collector','الزبال']]],
@@ -132,12 +134,12 @@ let cfg=load('cfg',null), LOCKED=[], me='', gate='load';
 const use=c=>{cfg=c;me=c.me;PAY=c.pay;LOCKED=c.locked?[me]:[];LST=c.listings};if(cfg)use(cfg);
 const myLang=()=>!cfg||LOCKED.includes(me)?'ar':load('lang_'+me,'en');
 let lang=myLang(), rows=load('rows',[]), view='form', last=null;
-const fresh=()=>({date:'',category:'',units:[],split:false,what:'',cost:'',paidBy:me,other:false,method:load('method_'+me,''),photo:'',t0:0});
-let s=load('draft_'+me,null)||fresh(), morePay=false, bad=[], tried=false; // tried: Save was tapped, so mark what is missing
+const fresh=()=>({date:'',category:'',units:[],split:false,what:'',cost:'',paidBy:me,other:false,method:load('method_'+me,''),photo:'',t0:0,lines:[],at:null});
+let s={...fresh(),...load('draft_'+me,null)}, morePay=false, bad=[], tried=false; // tried: Save was tapped, so mark what is missing
 const t=k=>T[lang][k], ar=()=>lang==='ar';
 const lab=x=>ar()?x[1]:(x[2]&&typeof x[2]==='string'?x[2]:x[0].trim());
 const digits=v=>String(v).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/٫/g,'.').replace(/[,٬\s]/g,'');
-const amount=()=>{const c=digits(s.cost);return /^\d+(\.\d{1,2})?$/.test(c)?+c:0};
+const amount=(l=s)=>{const c=digits(l.cost);return /^\d+(\.\d{1,2})?$/.test(c)?+c:0};
 const money=n=>n.toLocaleString('en-US',{maximumFractionDigits:2});
 // Photos are stored apart from the rows, so a full phone storage can never lose an expense.
 const pics={}, pic=id=>id?(pics[id]||load('ph_'+id,'')):'';
@@ -178,7 +180,7 @@ const adopt=()=>{try{
 const start=async()=>{
   if(!KEY){gate='nokey';draw();return}
   readAt=Date.now();if(!cfg){gate='load';draw()}
-  try{const c=await api({do:'start'}), first=!cfg;keep('cfg',c);use(c);if(first){lang=myLang();s=load('draft_'+me,null)||fresh();s.t0=0;adopt()}s.units=s.units.filter(u=>u===ALL||LST.some(x=>x.n===u));if(net==='key')net=''}
+  try{const c=await api({do:'start'}), first=!cfg;keep('cfg',c);use(c);if(first){lang=myLang();s={...fresh(),...load('draft_'+me,null)};s.t0=0;adopt()}s.units=s.units.filter(u=>u===ALL||LST.some(x=>x.n===u));if(net==='key')net=''}
   catch(e){if(e?.code==='key'){net='key';gate='key'}else gate='noNet'}
   draw();sync();
 };
@@ -204,8 +206,8 @@ const calendar=()=>{
    +Array.from({length:len},(_,i)=>{const v=iso(new Date(y,m,i+1));return `<button type="button" data-k="day" data-v="${v}" aria-label="${fmt(day(v),{day:'numeric',month:'long',year:'numeric'})}" aria-pressed="${v===s.date}"${v>now?' disabled':''}>${i+1}</button>`}).join('')+'</div>';
 };
 const stamp=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`};
-const desc=u=>{const w=s.what.trim().replace(/\s+/g,' ');return !w?'':u&&u!==ALL&&!w.toLowerCase().startsWith(u.toLowerCase())?u+' '+w:w[0].toUpperCase()+w.slice(1)};
-const share=()=>{const c=Math.round(amount()*100),n=s.units.length||1,b=Math.floor(c/n);return Array.from({length:n},(_,i)=>(b+(i<c-b*n?1:0))/100)};
+const desc=(u,what=s.what)=>{const w=what.trim().replace(/\s+/g,' ');return !w?'':u&&u!==ALL&&!w.toLowerCase().startsWith(u.toLowerCase())?u+' '+w:w[0].toUpperCase()+w.slice(1)};
+const share=(l=s)=>{const c=Math.round(amount(l)*100),n=l.units.length||1,b=Math.floor(c/n);return Array.from({length:n},(_,i)=>(b+(i<c-b*n?1:0))/100)};
 const btn=(k,v,l,on)=>`<button type="button" data-k="${k}" data-v="${esc(v)}" aria-pressed="${!!on}">${esc(l)}</button>`;
 const more=(k,open)=>`<button type="button" class="more" data-k="${k}">${open?t('less'):t('more')}</button>`;
 const uname=n=>!ar()?n:n===ALL?'كل الشقق':LST.find(l=>l.n===n)?.r||n;
@@ -239,7 +241,20 @@ function notes(){
   const n=s.units.length;
   $('each').textContent=n>1&&amount()?`${money(share()[0])} ${t('each')} ${n} ${t('rows')}`:'';
 }
-const missing=()=>[!s.date&&'date',!s.category&&'category',!s.units.length&&'listing',s.what.trim().length<2&&'what',!amount()&&'cost',!s.paidBy&&'paidBy',!s.method&&'method'].filter(Boolean);
+// Full links: one payment can cover several costs. s.lines holds the finished ones; the fields hold the one being filled in, which goes back to place s.at.
+const LINE=['category','listing','what','cost'];
+const blank=()=>s.lines.length>0&&s.at==null&&!s.units.length&&!s.cost.trim();
+const costs=()=>{const l=[...s.lines];if(!blank())l.splice(s.at??l.length,0,{category:s.category,units:s.units,split:s.split,what:s.what,cost:s.cost,now:true});return l};
+const stash=()=>{s.lines=costs().map(({now,...l})=>l);s.at=null};
+const lineOk=()=>{tried='line';draw();if(bad.length){document.querySelector(`[data-f=${bad[0]}]`).scrollIntoView();return false}tried=false;return true};
+const empty=()=>{s.units=[];s.split=false;s.cost='';s.at=null};
+function lines(lk){
+  $('addC').hidden=lk;$('linS').hidden=!s.lines.length;if(!s.lines.length)return;
+  const l=costs();
+  $('linC').innerHTML=l.map((x,i)=>{const c=CAT.find(c=>c[0]===x.category);return `<div class="ln${x.now?' on':''}"><button type="button" data-k="line" data-v="${i}"><span>${esc([x.units.map(uname).join(' + ')||'…',c&&lab(c)].filter(Boolean).join(' · '))}</span><b>${amount(x)?money(amount(x)):'…'}</b></button><button type="button" data-k="lineX" data-v="${i}" aria-label="${t('delL')}">✕</button></div>`}).join('');
+  $('tot').innerHTML=`<span>${t('total')}</span><span>${money(l.reduce((a,x)=>a+Math.round(amount(x)*100),0)/100)} ${ar()?'جنيه':'EGP'}</span>`;
+}
+const missing=(all=!blank())=>[!s.date&&'date',all&&!s.category&&'category',all&&!s.units.length&&'listing',all&&s.what.trim().length<2&&'what',all&&!amount()&&'cost',!s.paidBy&&'paidBy',!s.method&&'method'].filter(Boolean);
 function draw(){
   $('gate').hidden=!!cfg;
   if(!cfg){for(const i of ['form','bar','done','sheet','lang','view'])$(i).hidden=true;document.documentElement.lang='ar';document.documentElement.dir='rtl';$('title').textContent=t('title');$('gateT').textContent=t(gate);$('gateB').textContent=t('retry');$('gateB').hidden=gate!=='noNet';paint();return}
@@ -268,18 +283,18 @@ function draw(){
   $('payO').hidden=!lock;$('payO').textContent=s.other?t('mine'):t('oth');
   $('payC').innerHTML=[...PAY.filter(x=>x[0]===me&&!lock),...PAY.filter(x=>x[0]!==me)].map(p=>btn('paidBy',p[0],lab(p),p[0]===s.paidBy)).join('');
   $('metC').innerHTML=MET.filter((m,i)=>lk?RUNNER_METS.includes(m[0]):morePay||i<4||m[0]===s.method).map(m=>btn('method',m[0],lab(m),m[0]===s.method)).join('')+(lk?'':more('morePay',morePay));
-  const gaps=missing();bad=tried?gaps:[];$('save').setAttribute('aria-disabled',!!gaps.length);
+  const gaps=missing();bad=tried==='line'?missing(true).filter(f=>LINE.includes(f)):tried?gaps:[];lines(lk);$('save').setAttribute('aria-disabled',!!gaps.length);
   document.querySelectorAll('[data-f]').forEach(e=>{const b=bad.includes(e.dataset.f);e.classList.toggle('bad',b);e.querySelector('h2 span').textContent=b?t('need'):''});
   $('miss').hidden=!bad.length;$('miss').textContent=bad.length?t('miss')+bad.map(t).join(ar()?'، ':', '):'';
   const ph=pic(s.photo);
   $('picT').textContent=t('pic');$('picL').textContent=ph?t('chg'):t('add');$('picX').textContent=t('rem');$('picP').textContent=t('paste');$('picP').hidden=lk||!navigator.clipboard?.read;$('dlgX').textContent=t('close');
   $('picX').hidden=$('thumb').hidden=!ph;$('thumb').dataset.v=s.photo||'';$('thumb').setAttribute('aria-label',t('rec'));if(ph)$('thumb').firstChild.src=ph;
-  $('save').textContent=t(s.edit?'edS':'save');$('edB').hidden=!s.edit;notes();
+  $('save').textContent=s.edit||costs().length<2?t(s.edit?'edS':'save'):t('saveN').replace('{n}',costs().length);$('edB').hidden=!s.edit;notes();
   status($('st1'));status($('st2'));status($('st0'));
   paint();
   if(view==='done'&&last){
     const r=last.rows;$('okT').textContent=t(ended?'finT':'ok');$('fin').hidden=$('edit').hidden=ended;$('finN').hidden=!ended||waiting().length>0;
-    $('sum').innerHTML=`<dt>${t('date')}</dt><dd>${fmt(day(r[0].date),{day:'numeric',month:'long',year:'numeric'})}</dd><dt>${t('listing')}</dt><dd>${esc(r.map(x=>uname(x.listing)).join(ar()?'، ':', '))}</dd>`+r.map(x=>`<dt>${money(x.cost)} EGP</dt><dd dir="auto">${esc(x.desc)}</dd>`).join('')+`<dt>${t('category')}</dt><dd>${esc(lab(CAT.find(c=>c[0]===r[0].category)))}</dd><dt>${t('paidBy')}</dt><dd>${esc(lab(PAY.find(c=>c[0]===r[0].paidBy)))}</dd><dt>${t('method')}</dt><dd>${esc(lab(MET.find(c=>c[0]===r[0].method)))}</dd><dt>${t('rec')}</dt><dd>${r[0].photo?t('yes'):t('no')}</dd>`;
+    $('sum').innerHTML=`<dt>${t('date')}</dt><dd>${fmt(day(r[0].date),{day:'numeric',month:'long',year:'numeric'})}</dd><dt>${t('listing')}</dt><dd>${esc([...new Set(r.map(x=>uname(x.listing)))].join(ar()?'، ':', '))}</dd>`+r.map(x=>`<dt>${money(x.cost)} EGP</dt><dd dir="auto">${esc(x.desc)}</dd>`).join('')+`<dt>${t('category')}</dt><dd>${esc([...new Set(r.map(x=>lab(CAT.find(c=>c[0]===x.category))))].join(ar()?'، ':', '))}</dd><dt>${t('paidBy')}</dt><dd>${esc(lab(PAY.find(c=>c[0]===r[0].paidBy)))}</dd><dt>${t('method')}</dt><dd>${esc(lab(MET.find(c=>c[0]===r[0].method)))}</dd><dt>${t('rec')}</dt><dd>${r[0].photo?t('yes'):t('no')}</dd>`;
     $('again').textContent=t('again');
   }
   if(view==='sheet')$('tbl').innerHTML=rows.length?'<table><tr>'+['Month','Date','Category','Description','Cost (EGP)','Listing Name','Paid By','Payment Method','TBP by','Entered By','Receipt',t('sent'),''].map(h=>`<th>${h}</th>`).join('')+'</tr>'+rows.map((r,i)=>{const [y,m,d]=r.date.split('-');return '<tr>'+[y+' '+m,+m+'/'+ +d+'/'+y,r.category,r.desc,money(r.cost),r.listing,r.paidBy,r.method,r.tbp||'',r.by||''].map(v=>`<td dir="auto">${esc(v)}</td>`).join('')+`<td>${pic(r.photo)?`<button class="see" data-k="see" data-v="${esc(r.photo)}" aria-label="${t('rec')}"><img alt="" src="${esc(pic(r.photo))}"></button>`:load('ln_'+r.photo,'')?`<a class="go" target="_blank" rel="noopener" href="${esc(load('ln_'+r.photo,''))}">${t('rec')}</a>`:''}</td><td dir="auto">${r.sync?t(r.sync==='ok'?'yesS':'noS'):''}</td><td><button data-k="del" data-v="${i}">${t('del')}</button></td></tr>`}).reverse().join('')+'</table>':`<p dir="auto">${t('empty')}</p>`;
@@ -300,6 +315,11 @@ document.addEventListener('click',e=>{
   else if(k==='see'){$('dlg').firstChild.src=pic(v);$('dlg').showModal();return}
   else if(k==='del'){const [x]=rows.splice(+v,1);keep('rows',rows);dropPic(x.photo);unsend([x])}
   else if(k==='send'){sync();return}
+  else if(k==='line'){ // open this cost again; the one in the fields goes back to the list first
+    const x=costs()[+v];if(x.now)return;if(!blank()&&!lineOk())return;
+    stash();s.lines=s.lines.filter((_,i)=>i!==+v);Object.assign(s,x,{at:+v});tried=false;draw();document.querySelector('[data-f=category]').scrollIntoView({block:'start'});return}
+  else if(k==='lineX'){
+    if(costs()[+v].now)empty();else{const i=s.at!=null&&+v>s.at?+v-1:+v;s.lines=s.lines.filter((_,j)=>j!==i);if(s.at!=null&&i<s.at)s.at--}tried=false}
   else{touch();
     if(k==='unit'){
       if(s.split&&v!==ALL)s.units=s.units.includes(v)?s.units.filter(u=>u!==v):[...s.units.filter(u=>u!==ALL),v];
@@ -307,7 +327,7 @@ document.addEventListener('click',e=>{
       $('q').value='';if(!s.split){openQ=false;$('q').blur()}
     }else{
       if(k==='category'){const c=LOCKED.includes(me)&&CAT.find(c=>c[0]===s.category);if(c&&c[2].some(d=>d[0]===s.what))s.what=''}
-      s[k]=s[k]===v?'':v;if(k==='category'){openC=false;$('qc').value='';$('qc').blur()}
+      s[k]=s[k]===v&&!b.closest('#pickC .pick')?'':v;if(k==='category'){openC=false;$('qc').value='';$('qc').blur()}
     }}
   draw();
 });
@@ -320,6 +340,7 @@ $('q').onkeydown=e=>{if(e.key==='Enter'&&$('q').value.trim())$('lstC').querySele
 $('what').oninput=e=>{touch();s.what=e.target.value;draw()};
 $('cost').oninput=e=>{touch();s.cost=e.target.value;draw()};
 $('split').onclick=()=>{s.split=true;draw();$('q').focus()};
+$('addC').onclick=()=>{touch();if(!lineOk())return;stash();empty();draw();$('linS').scrollIntoView({block:'start'})}; // category and description stay for the next cost
 $('gateB').onclick=start;
 addEventListener('hashchange',()=>location.reload());
 $('payO').onclick=()=>{s.other=!s.other;s.paidBy=s.other?'':me;draw()};
@@ -349,7 +370,7 @@ $('save').onclick=()=>{
   tried=true;draw();
   if(bad.length){document.querySelector(`[data-f=${bad[0]}]`).scrollIntoView();return}
   tried=false;
-  const sh=share(), out=s.units.map((u,i)=>({date:s.date,category:s.category,desc:desc(u),cost:sh[i],listing:u,paidBy:s.paidBy,method:s.method,photo:s.photo||'',by:me,at:stamp(),sync:'wait',id:Date.now().toString(36)+Math.random().toString(36).slice(2,5)+i}));
+  let n=0;const out=costs().flatMap(l=>{const sh=share(l);return l.units.map((u,i)=>({date:s.date,category:l.category,desc:desc(u,l.what),cost:sh[i],listing:u,paidBy:s.paidBy,method:s.method,photo:s.photo||'',by:me,at:stamp(),sync:'wait',id:Date.now().toString(36)+Math.random().toString(36).slice(2,5)+n++}))});
   if(LOCKED.includes(me)){const w=s.what.trim().replace(/\s+/g,' '), ct=CAT.find(c=>c[0]===s.category);
     out[0].log={ids:out.map(x=>x.id),type:ct[1],listing:s.units.map(uname).join(' + '),what:(ct[2].find(d=>d[0]===s.what)||[0,w])[1],total:amount(),paid:lab(PAY.find(p=>p[0]===s.paidBy)),method:lab(MET.find(m=>m[0]===s.method))}}
   if(s.photo&&pics[s.photo])keep('ph_'+s.photo,pics[s.photo]); // an edited expense sends its photo again
