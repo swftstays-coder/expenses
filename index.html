@@ -124,7 +124,7 @@ let LST=[];
 // The only categories short-list links see. Everyone else sees all of them.
 const RUNNER_CATS=['Cleaning','Linens','Consumables','Maintenance','Electricity','Registration','Travel expenses','Utilities'];
 // Short-list links have no Utilities button: each bill is a type of its own (s.bill). It is saved as Utilities, with the bill in the description.
-const BILLS=[['gas bill',/gas|غاز/i],['water bill',/water|ميا?[هة]/i],['building fees',/building|عمار/i]].map(b=>[...b,CAT.find(c=>c[0]==='Utilities')[2].find(d=>d[0]===b[0])]);
+const BILLS=[['gas bill',/gas|غاز/i],['water bill',/water|ميا?[هة]/i]].map(b=>[...b,CAT.find(c=>c[0]==='Utilities')[2].find(d=>d[0]===b[0])]);
 const bill=()=>LOCKED.includes(me)&&BILLS.find(b=>b[0]===s.bill);
 const typeOf=c=>bill()?.[2]||CAT.find(x=>x[0]===c);
 // The only payment methods short-list links see.
