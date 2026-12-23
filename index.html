@@ -220,7 +220,7 @@ const look=async()=>{
   }catch{}
   looking=false;apply();
 };
-setInterval(look,6e4);setInterval(apply,5e3);
+setInterval(look,6e4);setInterval(apply,5e3);setTimeout(look,6e3); // the first check comes soon after opening, in case the phone opened a saved copy
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(!cfg)start();else{look();if(waiting().length||dels.length||noLink().length)sync()}});
 addEventListener('online',()=>{if(cfg){sync();look()}else start()});
 const unsend=l=>{dels.push(...l.filter(r=>r.id&&r.sync).map(r=>r.id));keep('dels',dels);sync()};
