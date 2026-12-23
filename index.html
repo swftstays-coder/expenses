@@ -195,7 +195,7 @@ const start=async()=>{
   catch(e){if(e?.code==='key'){net='key';gate='key'}else gate='noNet'}
   draw();sync();
 };
-// Updates by itself: every minute while open, on coming back to it and when the internet returns.
+// Updates by itself (since 24 Dec 2026): every minute while open, on coming back to it and when the internet returns.
 // New listings go in quietly; a new version of the page waits until no cost is being filled in.
 let news=null, newer='', seen='', looking=false, okAt=0;
 const typing=()=>/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName||'');
