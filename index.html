@@ -107,6 +107,9 @@ dialog img{display:block;max-width:100%;max-height:74vh;margin:auto}
 
 <dialog id="dlg"><img alt="Receipt"><button class="second" id="dlgX"></button></dialog>
 <script>
+// What this page is made of, taken before anything on it changes, to notice a newer version online.
+const made=d=>[...d.querySelectorAll('style,script')].map(e=>e.textContent).join('')+[...d.body.children].filter(e=>e.tagName!=='SCRIPT').map(e=>e.outerHTML).join('');
+const MINE=made(document);if(location.search)history.replaceState(null,'',location.pathname+location.hash);
 {
 const $=i=>document.getElementById(i), esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const T={
@@ -192,8 +195,34 @@ const start=async()=>{
   catch(e){if(e?.code==='key'){net='key';gate='key'}else gate='noNet'}
   draw();sync();
 };
-document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(!cfg||Date.now()-readAt>6e5)start();else if(waiting().length||dels.length||noLink().length)sync()});
-addEventListener('online',()=>cfg?sync():start());
+// Updates by itself: every minute while open, on coming back to it and when the internet returns.
+// New listings go in quietly; a new version of the page waits until no cost is being filled in.
+let news=null, newer='', seen='', looking=false, okAt=0;
+const typing=()=>/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName||'');
+const busy=()=>typing()||net==='busy'||$('dlg').open||view==='sheet'||!!cal||(view==='done'&&!ended&&Date.now()-okAt<12e4)
+  ||!!(s.edit||s.lines.length||s.date||s.category||s.units.length||s.area||s.what||s.cost||s.photo||s.other||$('q').value||$('qc').value);
+const apply=()=>{
+  if(news&&!typing()){const c=news;news=null;keep('cfg',c);use(c);s.units=s.units.filter(u=>u===ALL||LST.some(x=>x.n===u));if(net==='key')net='';draw()}
+  if(newer&&!document.hidden&&navigator.onLine&&!busy())try{ // at most 3 tries for one version, so it can never keep reloading
+    const [v,n]=JSON.parse(sessionStorage.getItem('swftt_upd')||'["",0]'), k=v===newer?n+1:1;if(k>3){newer='';return}
+    sessionStorage.setItem('swftt_upd',JSON.stringify([newer,k]));newer='';location.replace(location.pathname+'?v='+Date.now()+location.hash)}catch{newer=''}
+};
+const look=async()=>{
+  if(looking||document.hidden||!KEY||!navigator.onLine||Date.now()-readAt<5e3)return;
+  looking=true;
+  try{
+    if(!cfg)await start();
+    else{readAt=Date.now();const c=await api({do:'start'});news=JSON.stringify(c)===JSON.stringify(cfg)&&net!=='key'?null:c}
+  }catch(e){if(e?.code==='key'&&net!=='key'){net='key';draw()}}
+  try{
+    const u=()=>'./?chk='+Date.now(), h=await fetch(u(),{method:'HEAD',cache:'no-store'}), v=(h.headers.get('etag')||h.headers.get('last-modified')||'').replace(/^W\//,'');
+    if(h.ok&&v&&v!==seen){const g=await fetch(u(),{cache:'no-store'}), x=g.ok?await g.text():'';if(x.includes('swftt_upd')){seen=v;newer=made(new DOMParser().parseFromString(x,'text/html'))===MINE?'':v}}
+  }catch{}
+  looking=false;apply();
+};
+setInterval(look,6e4);setInterval(apply,5e3);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(!cfg)start();else{look();if(waiting().length||dels.length||noLink().length)sync()}});
+addEventListener('online',()=>{if(cfg){sync();look()}else start()});
 const unsend=l=>{dels.push(...l.filter(r=>r.id&&r.sync).map(r=>r.id));keep('dels',dels);sync()};
 const status=el=>{
   const noPic=noLink().length>0, n=waiting().length+dels.length, k=net==='busy'?'busy':n?(['key','fail'].includes(net)?net:'wait'):net==='key'?'key':'inS', show=n||k==='key'||rows.some(r=>r.sync);
@@ -393,7 +422,7 @@ $('save').onclick=()=>{
   last={rows:out,form:{...s,edit:null}};
   rows.push(...out);keep('rows',rows);old.forEach(x=>dropPic(x.photo));
   keep('method_'+me,s.method);
-  s=fresh();keep('draft_'+me,s);view='done';draw();scrollTo(0,0);if(old.length)unsend(old);else sync();
+  s=fresh();keep('draft_'+me,s);view='done';okAt=Date.now();draw();scrollTo(0,0);if(old.length)unsend(old);else sync();
 };
 $('again').onclick=()=>{view='form';draw();scrollTo(0,0)};
 $('fin').onclick=()=>{ended=true;draw();scrollTo(0,0)};
