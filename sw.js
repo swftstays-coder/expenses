@@ -1,5 +1,5 @@
 // Opens the page from the phone when the internet is weak or off. Newest page first, saved copy after 4 seconds.
-const C='swft-1', F=['./','icon-180.png','icon-512.png'];
+const C='swft-2', F=['./','icon-180.png','icon-512.png'];
 addEventListener('install',e=>{skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(F)))});
 addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>clients.claim())));
 addEventListener('fetch',e=>{
