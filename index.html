@@ -160,8 +160,24 @@ let dels=load('dels',[]), net='', queue=Promise.resolve();
 const waiting=()=>rows.filter(r=>r.sync==='wait');
 // Rows already in the sheet whose photo link is still missing. They are retried on the next save, on Send now and when the page opens.
 const noLink=()=>rows.filter(r=>r.photo&&r.sync==='ok'&&!r.pl&&pic(r.photo));
+// Hesham and Sayed: every save also becomes a picture of the summary, kept in the sheet as proof. The facts wait here until the picture is sent.
+let proofs=load('proofs',[]);
+const proofPic=p=>{
+  const l=p.log, W=1000, P=44, c=document.createElement('canvas'), x=c.getContext('2d'), F='-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans Arabic",Arial,sans-serif';
+  const who=PAY.find(q=>q[0]===me)[1], d=day(p.date).toLocaleDateString('ar-EG-u-nu-latn',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  const [ad,ah]=p.at.split(' '), [hh,mm]=ah.split(':').map(Number), at=ad.split('-').reverse().map(Number).join('/')+' · '+(hh%12||12)+':'+String(mm).padStart(2,'0')+(hh<12?' ص':' م');
+  const wrap=(v,w)=>{const out=[];let cur='';for(let q of String(v).split(/\s+/)){while(x.measureText(q).width>w){let n=q.length-1;while(n>1&&x.measureText(q.slice(0,n)).width>w)n--;if(cur){out.push(cur);cur=''}out.push(q.slice(0,n));q=q.slice(n)}const j=cur?cur+' '+q:q;if(x.measureText(j).width>w){out.push(cur);cur=q}else cur=j}if(cur)out.push(cur);return out};
+  const half=(W-2*P-30)/2, cells=[[['المبلغ',money(l.total)+' جنيه',62],['التاريخ',d,38]],[['النوع',l.type,42],['طريقة الدفع',l.method,42]],[['مين دفع',l.paid,42],['صورة الفاتورة',p.photo?'موجودة':'مفيش',42]],[['الشقة',l.listing,42]],[['الوصف',l.what,42]]];
+  const rowsP=cells.map(k=>k.map(([a,v,z])=>{x.font=`700 ${z}px ${F}`;return {a,z,t:wrap(v,k.length>1?half:W-2*P)}})), high=k=>Math.max(...k.map(q=>q.t.length*q.z*1.3))+66;
+  c.width=W;c.height=Math.ceil(120+rowsP.reduce((a,k)=>a+high(k),0)+14);
+  x.fillStyle='#fff';x.fillRect(0,0,W,c.height);x.fillStyle='#24793a';x.fillRect(0,0,W,108);
+  x.direction='rtl';x.textAlign='right';x.textBaseline='alphabetic';x.fillStyle='#fff';x.font=`700 46px ${F}`;x.fillText('ملخص المصروف · '+who,W-P,70);
+  x.textAlign='left';x.font=`500 32px ${F}`;x.fillText(at,P,68);x.textAlign='right';
+  let y=120;for(const k of rowsP){k.forEach((q,i)=>{const X=W-P-i*(half+30);x.fillStyle='#5a675f';x.font=`500 28px ${F}`;x.fillText(q.a,X,y+38);x.fillStyle='#152019';x.font=`700 ${q.z}px ${F}`;q.t.forEach((v,j)=>x.fillText(v,X,y+42+q.z*(j*1.3+1)))});y+=high(k);x.fillStyle='#d5ddd7';if(k!==rowsP.at(-1))x.fillRect(P,y,W-2*P,2)}
+  return c.toDataURL('image/jpeg',.85);
+};
 const sync=()=>queue=queue.then(async()=>{
-  const out=waiting(), gone=[...dels];if(!cfg||!out.length&&!gone.length&&!noLink().length)return;
+  const out=waiting(), gone=[...dels];if(!cfg||!out.length&&!gone.length&&!noLink().length&&!proofs.length)return;
   net='busy';draw();
   try{
     let no=0;
@@ -175,6 +191,8 @@ const sync=()=>queue=queue.then(async()=>{
       const of=rows.filter(r=>r.photo===id&&r.sync==='ok'&&!r.pl), a=await api({do:'photo',ids:of.map(r=>r.id),data:pic(id)});
       of.forEach(r=>{r.pl=1;if(a.costs&&r.id in a.costs)r.cost=a.costs[r.id];if(a.check)r.chk=a.check});keep('rows',rows);if(a.url)keep('ln_'+id,a.url);pics[id]=pic(id);try{localStorage.removeItem(PRE+'ph_'+id)}catch{}
     }
+    const wait_=waiting();
+    for(const p of proofs.filter(p=>!wait_.some(r=>p.ids.includes(r.id)))){await api({do:'proof',ids:p.ids,data:proofPic(p)});proofs=proofs.filter(q=>q!==p);keep('proofs',proofs)}
     net=no?'fail':'ok';
   }catch(e){net=e?.code==='key'?'key':'fail'}
   draw();
@@ -218,10 +236,10 @@ const look=async()=>{
     const u=()=>'./?chk='+Date.now(), h=await fetch(u(),{method:'HEAD',cache:'no-store'}), v=(h.headers.get('etag')||h.headers.get('last-modified')||'').replace(/^W\//,'');
     if(h.ok&&v&&v!==seen){const g=await fetch(u(),{cache:'no-store'}), x=g.ok?await g.text():'';if(x.includes('swftt_upd')){seen=v;newer=made(new DOMParser().parseFromString(x,'text/html'))===MINE?'':v}}
   }catch{}
-  looking=false;apply();
+  looking=false;apply();if(proofs.length&&net!=='busy')sync();
 };
 setInterval(look,6e4);setInterval(apply,5e3);setTimeout(look,6e3); // the first check comes soon after opening, in case the phone opened a saved copy
-document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(!cfg)start();else{look();if(waiting().length||dels.length||noLink().length)sync()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(!cfg)start();else{look();if(waiting().length||dels.length||noLink().length||proofs.length)sync()}});
 addEventListener('online',()=>{if(cfg){sync();look()}else start()});
 const unsend=l=>{dels.push(...l.filter(r=>r.id&&r.sync).map(r=>r.id));keep('dels',dels);sync()};
 const status=el=>{
@@ -417,6 +435,7 @@ $('save').onclick=()=>{
   let n=0;const out=costs().flatMap(l=>{const sh=share(l);return l.units.map((u,i)=>({date:s.date,category:l.category,desc:desc(u,l.what),cost:sh[i],listing:u,paidBy:s.paidBy,method:s.method,photo:s.photo||'',by:me,at:stamp(),sync:'wait',id:Date.now().toString(36)+Math.random().toString(36).slice(2,5)+n++}))});
   if(LOCKED.includes(me)){const w=s.what.trim().replace(/\s+/g,' '), ct=CAT.find(c=>c[0]===s.category);
     out[0].log={ids:out.map(x=>x.id),type:typeOf(s.category)[1],listing:s.units.map(uname).join(' + '),what:(ct[2].find(d=>d[0]===s.what)||[0,w])[1],total:amount(),paid:lab(PAY.find(p=>p[0]===s.paidBy)),method:lab(MET.find(m=>m[0]===s.method))}}
+  if(out[0].log){proofs.push({ids:out[0].log.ids,log:out[0].log,date:s.date,at:out[0].at,photo:!!s.photo});keep('proofs',proofs)}
   if(s.photo&&pics[s.photo])keep('ph_'+s.photo,pics[s.photo]); // an edited expense sends its photo again
   const old=rows.filter(x=>s.edit?.includes(x.id));rows=rows.filter(x=>!old.includes(x));ended=false;
   last={rows:out,form:{...s,edit:null}};
