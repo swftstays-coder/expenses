@@ -258,7 +258,7 @@ function draw(){
   $('qc').hidden=$('pickC').hidden=lk;$('catC').hidden=!lk;$('qc').placeholder=t('qc');$('qc').setAttribute('aria-label',t('qc'));if(!lk)pickCat();
   $('q').placeholder=t('q');$('q').setAttribute('aria-label',t('q'));search();
   $('split').textContent=s.split?t('splitOn'):t('split');$('split').hidden=!s.units.length||s.units[0]===ALL;
-  $('sugC').innerHTML=(ci<0?[]:CAT[ci][2]).map(d=>btn('what',d[0],lab(d),s.what===d[0])).join('');
+  $('sugC').innerHTML=(ci<0||!lk?[]:CAT[ci][2]).map(d=>btn('what',d[0],lab(d),s.what===d[0])).join('');
   $('what').placeholder=t(s.category==='Consumables'?'whatB':'whatP');$('what').setAttribute('aria-label',t('what'));$('cost').setAttribute('aria-label',t('cost'));
   if($('what').value!==s.what)$('what').value=s.what;
   if($('cost').value!==s.cost)$('cost').value=s.cost;
@@ -306,7 +306,7 @@ document.addEventListener('click',e=>{
       else{s.units=s.units.includes(v)?[]:[v];s.split=false}
       $('q').value='';if(!s.split){openQ=false;$('q').blur()}
     }else{
-      if(k==='category'){const c=CAT.find(c=>c[0]===s.category);if(c&&c[2].some(d=>d[0]===s.what))s.what=''}
+      if(k==='category'){const c=LOCKED.includes(me)&&CAT.find(c=>c[0]===s.category);if(c&&c[2].some(d=>d[0]===s.what))s.what=''}
       s[k]=s[k]===v?'':v;if(k==='category'){openC=false;$('qc').value='';$('qc').blur()}
     }}
   draw();
