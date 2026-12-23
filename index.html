@@ -54,7 +54,7 @@ small,.note{font-size:14px;color:var(--mut)}
 .gap{margin-top:8px}
 footer{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px))}
 .main{display:block;width:100%;max-width:528px;margin:auto;min-height:52px;border:0;border-radius:12px;background:var(--g);color:var(--on);font-weight:700;font-size:17px}
-#done h2{font-size:30px;margin:24px 0 4px}
+#tick{font-size:96px;line-height:1;text-align:center;margin:28px 0 0}#done h2{font-size:30px;margin:12px 0 4px;justify-content:center}#finN{text-align:center}
 dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;margin:16px 0 24px}
 dt{color:var(--mut)}dd{margin:0;font-weight:600}
 .second{width:100%;border:1px solid var(--line);background:none;border-radius:12px;margin-top:10px}
@@ -98,7 +98,7 @@ dialog img{display:block;max-width:100%;max-height:74vh;margin:auto}
   <section><h2><b id="picT"></b></h2><div class="pic"><button type="button" class="see link" data-k="see" id="thumb" hidden><img alt=""></button><label><span id="picL"></span><input type="file" accept="image/*" id="photo"></label><button type="button" id="picP" hidden></button><button type="button" class="link" id="picX" hidden></button></div><p class="note" id="picE"></p></section>
 </main>
 
-<main id="done" hidden><h2 id="okT"></h2><p class="note" id="finN" data-t="finN" hidden></p><div class="st bad" id="chk" hidden><p></p></div><div class="st" id="st1"></div><dl id="sum"></dl>
+<main id="done" hidden><div id="tick" aria-hidden="true">✅</div><h2 id="okT"></h2><p class="note" id="finN" data-t="finN" hidden></p><div class="st bad" id="chk" hidden><p></p></div><div class="st" id="st1"></div><dl id="sum"></dl>
   <button class="main" id="again"></button><button class="second" id="fin" data-t="fin"></button><p style="text-align:center"><button type="button" class="link" id="edit" data-t="edit"></button></p></main>
 
 <main id="sheet" class="wide" hidden><h2 class="gap" data-t="sheetT"></h2><p class="note" data-t="sheetN"></p><div class="st" id="st2"></div><div class="scroll" id="tbl" dir="ltr"></div></main>
