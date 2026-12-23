@@ -45,7 +45,7 @@ h2 span{font-weight:400;color:var(--err)}
 .link{border:0;padding:0}
 input{width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
 #cost{font-size:28px;font-weight:700}
-#lstC .chips{margin-top:8px}#lstC h3{font-size:14px;color:var(--mut);margin:18px 0 0}
+#lstC .chips{margin-top:8px}#lstC .pick{max-height:264px;overflow-y:auto;overscroll-behavior:contain;border:1px solid var(--line);border-radius:10px;margin-top:6px;background:var(--soft)}#lstC .pick button{display:block;width:100%;text-align:start;background:none;border:0;border-top:1px solid var(--line);padding:12px 14px}#lstC .pick button:first-child{border-top:0}#lstC .pick button[aria-pressed=true]{background:var(--g);color:var(--on);font-weight:600}#lstC .pick h3{margin:0;padding:12px 14px 6px;border-top:1px solid var(--line)}#lstC .pick h3+button{border-top:0}#lstC .pick p{margin:0;padding:12px 14px}#lstC h3{font-size:14px;color:var(--mut);margin:18px 0 0}
 small,.note{font-size:14px;color:var(--mut)}
 .note{margin:8px 0 0}
 .gap{margin-top:8px}
@@ -210,11 +210,21 @@ const btn=(k,v,l,on)=>`<button type="button" data-k="${k}" data-v="${esc(v)}" ar
 const more=(k,open)=>`<button type="button" class="more" data-k="${k}">${open?t('less'):t('more')}</button>`;
 const uname=n=>!ar()?n:n===ALL?'كل الشقق':LST.find(l=>l.n===n)?.r||n;
 
-function search(){ // every live listing under its area; typing narrows them and also finds paused ones
+let openQ=false; // full links: is the list under the search bar open
+function pickList(){ // full links: a search bar with a list to pick from; what is picked stays under it
+  const w=norm($('q').value.trim()).split(/\s+/).filter(Boolean), on=n=>s.units.includes(n), hit=LST.filter(l=>w.length?w.every(x=>l.a.includes(x)):!l.p), all=w.every(x=>norm(ALL+' كل الشقق').includes(x));
+  const known=Object.keys(AREA), rank=g=>g?(known.indexOf(g)+1||98):99, groups=[...new Set(hit.map(l=>l.g||''))].sort((a,b)=>rank(a)-rank(b)), name=n=>{const l=LST.find(x=>x.n===n);return uname(n)+(l?.p?' ('+t('paused')+')':'')}, top=$('lstC').querySelector('.pick')?.scrollTop||0;
+  $('lstC').innerHTML=(openQ?'<div class="pick">'+(all?btn('unit',ALL,uname(ALL),on(ALL)):'')+(all||hit.length?'':`<p class="note">${t('none')}</p>`)
+    +groups.map(g=>`<h3>${esc(g?ar()&&AREA[g]||g:t('area'))}</h3>`+hit.filter(l=>(l.g||'')===g).map(l=>btn('unit',l.n,name(l.n),on(l.n))).join('')).join('')+'</div>':'')
+    +(s.units.length?'<div class="chips">'+s.units.map(u=>btn('unit',u,name(u)+'  ✕',true)).join('')+'</div>':'');
+  $('q').setAttribute('aria-expanded',openQ);const p=$('lstC').querySelector('.pick');if(p&&!w.length)p.scrollTop=top;
+}
+const openList=()=>{if(LOCKED.includes(me)||openQ)return;openQ=true;search();setTimeout(()=>document.querySelector('[data-f=listing]').scrollIntoView({block:'start'}),250)};
+function search(){ if(!LOCKED.includes(me)){pickList();return} // short-list links: every live listing under its area; typing narrows them and also finds paused ones
   const w=norm($('q').value.trim()).split(/\s+/).filter(Boolean), on=n=>s.units.includes(n), hit=LST.filter(l=>w.length?w.every(x=>l.a.includes(x)):!l.p);
   const show=LST.filter(l=>hit.includes(l)||on(l.n)), known=Object.keys(AREA), rank=g=>g?(known.indexOf(g)+1||98):99;
   const groups=[...new Set(show.map(l=>l.g||''))].sort((a,b)=>rank(a)-rank(b));
-  $('lstC').innerHTML=(!LOCKED.includes(me)&&(!w.length||on(ALL))?`<div class="chips">${btn('unit',ALL,uname(ALL),on(ALL))}</div>`:'')+(w.length&&!hit.length?`<p class="note">${t('none')}</p>`:'')
+  $('lstC').innerHTML=(w.length&&!hit.length?`<p class="note">${t('none')}</p>`:'')
    +groups.map(g=>`<h3>${esc(g?ar()&&AREA[g]||g:t('area'))}</h3><div class="chips">`+show.filter(l=>(l.g||'')===g).map(l=>btn('unit',l.n,uname(l.n)+(l.p?' ('+t('paused')+')':''),on(l.n))).join('')+'</div>').join('');
 }
 function notes(){
@@ -272,6 +282,7 @@ const SUN='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 
 const isDark=()=>{const v=load('mode_'+me,'')||document.documentElement.dataset.theme;return v?v==='dark':matchMedia('(prefers-color-scheme:dark)').matches};
 const touch=()=>{if(!s.t0)s.t0=Date.now()};
 document.addEventListener('click',e=>{
+  if(openQ&&!e.target.closest('[data-f=listing]')){openQ=false;$('q').value='';search()}
   const b=e.target.closest('[data-k]');if(!b)return;const {k,v}=b.dataset;
   if(k==='moreCat')moreCat=!moreCat;else if(k==='morePay')morePay=!morePay;
   else if(k==='cal'){if(cal)cal=null;else if(b.getAttribute('aria-pressed')==='true')s.date='';else{const d=s.date?day(s.date):new Date();cal=new Date(d.getFullYear(),d.getMonth(),1)}}
@@ -284,14 +295,16 @@ document.addEventListener('click',e=>{
     if(k==='unit'){
       if(s.split&&v!==ALL)s.units=s.units.includes(v)?s.units.filter(u=>u!==v):[...s.units.filter(u=>u!==ALL),v];
       else{s.units=s.units.includes(v)?[]:[v];s.split=false}
-      $('q').value='';
+      $('q').value='';if(!s.split){openQ=false;$('q').blur()}
     }else{
       if(k==='category'){const c=CAT.find(c=>c[0]===s.category);if(c&&c[2].some(d=>d[0]===s.what))s.what=''}
       s[k]=s[k]===v?'':v;if(k==='category')moreCat=false;
     }}
   draw();
 });
-$('q').oninput=()=>{touch();search()};
+$('q').oninput=()=>{touch();if(!LOCKED.includes(me))openQ=true;search()};
+$('q').onfocus=$('q').onclick=openList;
+$('q').onkeydown=e=>{if(e.key==='Enter'&&$('q').value.trim())$('lstC').querySelector('.pick button')?.click()};
 $('what').oninput=e=>{touch();s.what=e.target.value;draw()};
 $('cost').oninput=e=>{touch();s.cost=e.target.value;draw()};
 $('split').onclick=()=>{s.split=true;draw();$('q').focus()};
