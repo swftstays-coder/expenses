@@ -113,7 +113,7 @@ const T={
 // [value saved to the sheet, Arabic label, quick descriptions [saved text, Arabic label]]
 const norm=v=>v.toLowerCase().replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي');
 const CAT=[['Cleaning','تنضيف',[['clean','تنضيف'],['dusting','تلميع خفيف'],['carpet dry cleaning','غسيل سجاد']]],['Linens','مغسلة',[['laundry','غسيل'],['dry clean laundry','دراي كلين'],['linens','مفروشات']]],['Consumables','مشتريات',[]],['Maintenance','صيانة',[['plumber labour','سباك'],['electrician labour','كهربائي'],['AC maintenance','صيانة تكييف'],['key copies','نسخ مفاتيح']]],['Internet','إنترنت',[['net recharge','شحن نت'],['net bill','فاتورة نت'],['landline bill','فاتورة أرضي']]],['Electricity','كهربا',[['electricity recharge','شحن كهربا'],['electricity bill','فاتورة كهربا']]],['Furniture','أثاث وتجهيزات',[['cleaning mops','مساحات'],['wall hanger','شماعة حائط'],['lamps','لمض']]],['Registration','تسجيل وعقود',[['registration','تسجيل'],['contract photocopies','تصوير عقود']]],['Travel expenses','مواصلات',[['Uber transport','أوبر'],['delivery','توصيل']]],['Tips ','إكراميات',[['porter tip','إكرامية بواب'],['garbage collector','الزبال']]],
- ['Utilities','مرافق',[['water bill','فاتورة مياه'],['gas bill','فاتورة غاز'],['building fees','صيانة عمارة']]],['Appliances','أجهزة',[]],['Kitchen','مطبخ',[]],['Groceries','بقالة',[]],['Breakfast','فطار',[]],['Salary','مرتبات',[['gardener salary','مرتب جنايني'],['doorman monthly','شهرية البواب']]],['Corporate','مصاريف المكتب',[]],['Marketing','تسويق',[]],['Software','برامج',[]],['Subscriptions','اشتراكات',[]],['Legal fees','مصاريف قانونية',[]],['Interior design support','ديكور',[]],['Travel allowance','بدل مواصلات',[]],['Prepaid','مدفوع مقدم',[]],['Expense','مصروف',[]],['Misc.','متنوع',[]]];
+ ['Utilities','مرافق',[['water bill','فاتورة مية'],['gas bill','فاتورة غاز'],['building fees','صيانة عمارة']]],['Appliances','أجهزة',[]],['Kitchen','مطبخ',[]],['Groceries','بقالة',[]],['Breakfast','فطار',[]],['Salary','مرتبات',[['gardener salary','مرتب جنايني'],['doorman monthly','شهرية البواب']]],['Corporate','مصاريف المكتب',[]],['Marketing','تسويق',[]],['Software','برامج',[]],['Subscriptions','اشتراكات',[]],['Legal fees','مصاريف قانونية',[]],['Interior design support','ديكور',[]],['Travel allowance','بدل مواصلات',[]],['Prepaid','مدفوع مقدم',[]],['Expense','مصروف',[]],['Misc.','متنوع',[]]];
 let PAY=[]; // people, listings and the sheet address come from the script, only for a valid link
 const MET=[['Cash','كاش'],['Instapay','إنستاباي'],['Personal Credit card','كارت شخصي'],['Business Credit Card','كارت الشركة'],['Business Debit Card','كارت خصم الشركة'],['Prepaid ','مدفوع مقدم'],['Deduction','خصم']];
 // Areas in the order they show. A new area in MASTER_Listings shows after these, under the name typed there.
@@ -121,6 +121,10 @@ const AREA={'Zamalek':'الزمالك','New Cairo':'التجمع','Sheikh Zayed'
 let LST=[];
 // The only categories short-list links see. Everyone else sees all of them.
 const RUNNER_CATS=['Cleaning','Linens','Consumables','Maintenance','Electricity','Registration','Travel expenses','Utilities'];
+// Short-list links have no Utilities button: each bill is a type of its own (s.bill). It is saved as Utilities, with the bill in the description.
+const BILLS=[['gas bill',/gas|غاز/i],['water bill',/water|ميا?[هة]/i],['building fees',/building|عمار/i]].map(b=>[...b,CAT.find(c=>c[0]==='Utilities')[2].find(d=>d[0]===b[0])]);
+const bill=()=>LOCKED.includes(me)&&BILLS.find(b=>b[0]===s.bill);
+const typeOf=c=>bill()?.[2]||CAT.find(x=>x[0]===c);
 // The only payment methods short-list links see.
 const RUNNER_METS=['Cash','Instapay','Business Credit Card'];
 const ALL='All Listings';
@@ -208,7 +212,7 @@ const calendar=()=>{
    +Array.from({length:len},(_,i)=>{const v=iso(new Date(y,m,i+1));return `<button type="button" data-k="day" data-v="${v}" aria-label="${fmt(day(v),{day:'numeric',month:'long',year:'numeric'})}" aria-pressed="${v===s.date}"${v>now?' disabled':''}>${i+1}</button>`}).join('')+'</div>';
 };
 const stamp=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`};
-const desc=(u,what=s.what)=>{const w=what.trim().replace(/\s+/g,' ');return !w?'':u&&u!==ALL&&!w.toLowerCase().startsWith(u.toLowerCase())?u+' '+w:w[0].toUpperCase()+w.slice(1)};
+const desc=(u,what=s.what)=>{let w=what.trim().replace(/\s+/g,' ');const b=w&&bill();if(b&&!b[1].test(w))w=b[0]+' '+w;return !w?'':u&&u!==ALL&&!w.toLowerCase().startsWith(u.toLowerCase())?u+' '+w:w[0].toUpperCase()+w.slice(1)};
 const share=(l=s)=>{const c=Math.round(amount(l)*100),n=l.units.length||1,b=Math.floor(c/n);return Array.from({length:n},(_,i)=>(b+(i<c-b*n?1:0))/100)};
 const btn=(k,v,l,on)=>`<button type="button" data-k="${k}" data-v="${esc(v)}" aria-pressed="${!!on}">${esc(l)}</button>`;
 const more=(k,open)=>`<button type="button" class="more" data-k="${k}">${open?t('less'):t('more')}</button>`;
@@ -267,15 +271,16 @@ function draw(){
   const now=iso(new Date()),dl=v=>' · '+fmt(day(v),{day:'numeric',month:'long'}),oth=s.date&&s.date!==now;
   $('dateC').innerHTML=btn('day',now,t('today')+dl(now),s.date===now)+btn('cal','',t('other')+(oth?dl(s.date):''),oth);calendar();
   const lk=LOCKED.includes(me);if(lk&&s.category&&!RUNNER_CATS.includes(s.category))s.category='';
+  if(lk&&s.category==='Utilities'&&!bill()){s.bill=BILLS.find(b=>b[1].test(s.what))?.[0]||'';if(!s.bill)s.category=''} // from before the bills were types
   if(lk&&s.method&&!RUNNER_METS.includes(s.method))s.method='';
   if(lk)s.units=s.units.filter(u=>u!==ALL); // short-list links always pick a listing
   const ci=CAT.findIndex(c=>c[0]===s.category), cats=lk?CAT.filter(c=>RUNNER_CATS.includes(c[0])):[];
   $('view').hidden=$('lang').hidden=lk;
-  $('catC').innerHTML=cats.map(c=>btn('category',c[0],lab(c),c[0]===s.category)).join('');
+  $('catC').innerHTML=cats.map(c=>c[0]==='Utilities'?BILLS.map(b=>btn('bill',b[0],lab(b[2]),s.category===c[0]&&s.bill===b[0])).join(''):btn('category',c[0],lab(c),c[0]===s.category)).join('');
   $('qc').hidden=$('pickC').hidden=lk;$('catC').hidden=!lk;$('qc').placeholder=t('qc');$('qc').setAttribute('aria-label',t('qc'));if(!lk)pickCat();
   $('q').placeholder=t('q');$('q').setAttribute('aria-label',t('q'));search();
   $('split').textContent=s.split?t('splitOn'):t('split');$('split').hidden=!s.units.length||s.units[0]===ALL;
-  $('sugC').innerHTML=(ci<0?[]:lk?CAT[ci][2]:s.category==='Utilities'?CAT[ci][2].slice(0,2):[]).map(d=>btn('what',d[0],lab(d),s.what===d[0])).join('');
+  $('sugC').innerHTML=(ci<0||lk&&s.bill?[]:lk?CAT[ci][2]:s.category==='Utilities'?CAT[ci][2].slice(0,2):[]).map(d=>btn('what',d[0],lab(d),s.what===d[0])).join('');
   $('what').placeholder=t(s.category==='Consumables'?'whatB':'whatP')+(lk?'':' '+t('inEn'));$('what').setAttribute('aria-label',t('what'));$('cost').setAttribute('aria-label',t('cost'));
   if($('what').value!==s.what)$('what').value=s.what;
   if($('cost').value!==s.cost)$('cost').value=s.cost;
@@ -296,7 +301,7 @@ function draw(){
   paint();
   if(view==='done'&&last){
     const r=last.rows;$('okT').textContent=t(ended?'finT':'ok');$('fin').hidden=$('edit').hidden=ended;$('finN').hidden=!ended||waiting().length>0;
-    $('sum').innerHTML=`<dt>${t('date')}</dt><dd>${fmt(day(r[0].date),{day:'numeric',month:'long',year:'numeric'})}</dd><dt>${t('listing')}</dt><dd>${esc([...new Set(r.map(x=>uname(x.listing)))].join(ar()?'، ':', '))}</dd>`+r.map(x=>`<dt>${money(x.cost)} EGP</dt><dd dir="auto">${esc(x.desc)}</dd>`).join('')+`<dt>${t('category')}</dt><dd>${esc([...new Set(r.map(x=>lab(CAT.find(c=>c[0]===x.category))))].join(ar()?'، ':', '))}</dd><dt>${t('paidBy')}</dt><dd>${esc(lab(PAY.find(c=>c[0]===r[0].paidBy)))}</dd><dt>${t('method')}</dt><dd>${esc(lab(MET.find(c=>c[0]===r[0].method)))}</dd><dt>${t('rec')}</dt><dd>${r[0].photo?t('yes'):t('no')}</dd>`;
+    $('sum').innerHTML=`<dt>${t('date')}</dt><dd>${fmt(day(r[0].date),{day:'numeric',month:'long',year:'numeric'})}</dd><dt>${t('listing')}</dt><dd>${esc([...new Set(r.map(x=>uname(x.listing)))].join(ar()?'، ':', '))}</dd>`+r.map(x=>`<dt>${money(x.cost)} EGP</dt><dd dir="auto">${esc(x.desc)}</dd>`).join('')+`<dt>${t('category')}</dt><dd>${esc([...new Set(r.map(x=>lab(LOCKED.includes(me)&&BILLS.find(b=>b[0]===last.form.bill)?.[2]||CAT.find(c=>c[0]===x.category))))].join(ar()?'، ':', '))}</dd><dt>${t('paidBy')}</dt><dd>${esc(lab(PAY.find(c=>c[0]===r[0].paidBy)))}</dd><dt>${t('method')}</dt><dd>${esc(lab(MET.find(c=>c[0]===r[0].method)))}</dd><dt>${t('rec')}</dt><dd>${r[0].photo?t('yes'):t('no')}</dd>`;
     const k=r[0].chk;$('chk').hidden=!k;if(k){$('chk').classList.toggle('bad',k.k==='diff');$('chk').firstChild.textContent=t(k.k).replace('{n}',money(k.k==='fee'?k.fee:k.paid)).replace('{m}',money(k.total||0))}
     $('again').textContent=t('again');
   }
@@ -327,8 +332,9 @@ document.addEventListener('click',e=>{
     if(k==='unit'){
       if(b.closest('.pick')){addUnit(v);$('q').value='';$('q').blur()} // from the search
       else{s.units=s.units.filter(u=>u!==v);if(!s.units.length)s.split=false} // ✕ on a shared unit
-    }else{
-      if(k==='category'){const c=(LOCKED.includes(me)||s.category==='Utilities')&&CAT.find(c=>c[0]===s.category);if(c&&c[2].some(d=>d[0]===s.what))s.what=''}
+    }else if(k==='bill'){const on=s.bill===v;s.bill=s.what=on?'':v;s.category=on?'':'Utilities'}
+    else{
+      if(k==='category'){if(s.bill)s.bill=s.what='';const c=(LOCKED.includes(me)||s.category==='Utilities')&&CAT.find(c=>c[0]===s.category);if(c&&c[2].some(d=>d[0]===s.what))s.what=''}
       s[k]=s[k]===v&&!b.closest('#pickC .pick')?'':v;if(k==='category'){openC=false;$('qc').value='';$('qc').blur()}
     }}
   draw();
@@ -377,7 +383,7 @@ $('save').onclick=()=>{
   tried=false;
   let n=0;const out=costs().flatMap(l=>{const sh=share(l);return l.units.map((u,i)=>({date:s.date,category:l.category,desc:desc(u,l.what),cost:sh[i],listing:u,paidBy:s.paidBy,method:s.method,photo:s.photo||'',by:me,at:stamp(),sync:'wait',id:Date.now().toString(36)+Math.random().toString(36).slice(2,5)+n++}))});
   if(LOCKED.includes(me)){const w=s.what.trim().replace(/\s+/g,' '), ct=CAT.find(c=>c[0]===s.category);
-    out[0].log={ids:out.map(x=>x.id),type:ct[1],listing:s.units.map(uname).join(' + '),what:(ct[2].find(d=>d[0]===s.what)||[0,w])[1],total:amount(),paid:lab(PAY.find(p=>p[0]===s.paidBy)),method:lab(MET.find(m=>m[0]===s.method))}}
+    out[0].log={ids:out.map(x=>x.id),type:typeOf(s.category)[1],listing:s.units.map(uname).join(' + '),what:(ct[2].find(d=>d[0]===s.what)||[0,w])[1],total:amount(),paid:lab(PAY.find(p=>p[0]===s.paidBy)),method:lab(MET.find(m=>m[0]===s.method))}}
   if(s.photo&&pics[s.photo])keep('ph_'+s.photo,pics[s.photo]); // an edited expense sends its photo again
   const old=rows.filter(x=>s.edit?.includes(x.id));rows=rows.filter(x=>!old.includes(x));ended=false;
   last={rows:out,form:{...s,edit:null}};
