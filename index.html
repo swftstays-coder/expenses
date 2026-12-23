@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Swft expenses</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#24793a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Swft">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101612);--ink:light-dark(#152019,#eef4ef);--mut:light-dark(#5a675f,#a3b1a8);--line:light-dark(#d5ddd7,#334038);--soft:light-dark(#eff4f0,#1c2620);--g:light-dark(#24793a,#5cc274);--on:light-dark(#fff,#0c1a10);--err:light-dark(#b3261e,#ff9d94)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans Arabic",Arial,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px}
+:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+header{background:#24793a;color:#fff;padding:calc(8px + env(safe-area-inset-top,0px)) 16px 8px}
+header div{max-width:560px;margin:auto;display:flex;align-items:center;gap:8px}
+h1{font-size:20px;line-height:1.15;margin:0;flex:1}h1 span{display:block;font-size:15px;font-weight:400}
+header svg{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+#cal{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:8px}
+.calh{display:flex;align-items:center;justify-content:space-between;font-weight:600}.calh button{border:0;background:none;color:var(--g);font-size:24px;width:48px}
+.calg{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}.calg small{padding:4px 0}
+.calg button{border:0;background:none;border-radius:10px;padding:0}.calg button:disabled{color:var(--mut);opacity:.45;cursor:default}
+.calg button[aria-pressed=true]{background:var(--g);color:var(--on);font-weight:700}
+section.bad{border:2px solid var(--err);border-radius:12px;padding:12px;margin:12px -10px}section{scroll-margin-top:12px}
+#save[aria-disabled=true]{background:var(--soft);color:var(--mut);box-shadow:inset 0 0 0 1px var(--line)}
+#miss{font-weight:600;max-width:528px;margin:0 auto 8px;color:var(--err);font-size:14px}
+header button{background:none;border:1px solid #ffffff88;border-radius:8px;padding:0 12px}
+main{max-width:560px;margin:auto;padding:4px 16px 110px}
+section{padding:14px 0;border-bottom:1px solid var(--line)}
+h2{font-size:15px;margin:0 0 8px;display:flex;justify-content:space-between;gap:8px}
+h2 span{font-weight:400;color:var(--err)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{border:1px solid var(--line);background:var(--soft);border-radius:10px;padding:8px 13px}
+.chips button[aria-pressed=true]{background:var(--g);border-color:var(--g);color:var(--on);font-weight:600}
+.chips .more,.link{background:none!important;border-color:transparent!important;color:var(--g);font-weight:600}
+.link{border:0;padding:0}
+input{width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+#cost{font-size:28px;font-weight:700}
+#lstC .chips{margin-top:8px}#lstC h3{font-size:14px;color:var(--mut);margin:18px 0 0}
+small,.note{font-size:14px;color:var(--mut)}
+.note{margin:8px 0 0}
+.gap{margin-top:8px}
+footer{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px))}
+.main{display:block;width:100%;max-width:528px;margin:auto;min-height:52px;border:0;border-radius:12px;background:var(--g);color:var(--on);font-weight:700;font-size:17px}
+#done h2{font-size:30px;margin:24px 0 4px}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;margin:16px 0 24px}
+dt{color:var(--mut)}dd{margin:0;font-weight:600}
+.second{width:100%;border:1px solid var(--line);background:none;border-radius:12px;margin-top:10px}
+.wide{max-width:1100px}
+.scroll{overflow-x:auto;margin-top:12px}
+table{border-collapse:collapse;font-size:14px;white-space:nowrap}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:start}
+th{background:var(--soft)}
+td button{border:0;background:none;color:var(--err)}
+.pic{display:flex;align-items:center;gap:12px}
+.pic label{display:inline-flex;align-items:center;min-height:48px;padding:0 16px;border:1px solid var(--g);border-radius:10px;color:var(--g);font-weight:600;cursor:pointer}
+.pic label:focus-within{outline:3px solid var(--g);outline-offset:2px}
+.pic input{position:absolute;width:1px;height:1px;min-height:0;padding:0;opacity:0}
+.pic img,td img{height:64px;width:64px;object-fit:cover;border-radius:8px;display:block}
+td img{height:44px;width:44px}td .see{padding:0}
+dialog{border:0;padding:12px;border-radius:12px;background:var(--bg);max-width:94vw}
+dialog img{display:block;max-width:100%;max-height:74vh;margin:auto}
+.st{margin:14px 0;padding:12px 14px;border-radius:10px;background:var(--soft)}.st p{margin:0}.st button{margin-top:4px}.st a,.go{color:var(--g);font-weight:600}.st.bad{outline:1px solid var(--err)}
+</style>
+</head>
+<body>
+<header><div><h1><b id="title">Swft expenses</b><span id="me"></span></h1><button id="lang">عربي</button><button id="mode"></button><button id="view">Sheet</button></div></header>
+
+<main id="gate" hidden><p id="gateT" role="status" style="margin:32px 0 16px;font-size:18px"></p><button class="main" id="gateB"></button></main>
+
+<main id="form">
+  <div class="st" id="st0"></div>
+  <div class="st" id="edB" hidden><p data-t="edN"></p><button type="button" class="link" id="edX" data-t="edX"></button></div>
+  <section data-f="date"><h2><b data-t="date">Date</b><span></span></h2><div class="chips" id="dateC"></div><div id="cal" hidden></div></section>
+  <section data-f="category"><h2><b data-t="category">Category</b><span></span></h2><div class="chips" id="catC"></div></section>
+  <section data-f="listing"><h2><b data-t="listing">Listing name</b><span></span></h2>
+    <input id="q" autocomplete="off" type="search"><div id="lstC"></div>
+    <button class="link gap" id="split" type="button"></button></section>
+  <section data-f="what"><h2><b data-t="what">Description</b><span></span></h2><div class="chips" id="sugC"></div><input class="gap" id="what" autocomplete="off"><p class="note" id="prev"></p></section>
+  <section data-f="cost"><h2><b data-t="cost">Cost (EGP)</b><span></span></h2><input id="cost" inputmode="decimal" autocomplete="off" placeholder="0" dir="ltr"><p class="note" id="each"></p></section>
+  <section data-f="paidBy"><h2><b data-t="paidBy">Paid by</b><span></span></h2><p class="note" id="payN" style="margin-top:0"></p><div class="chips" id="payC"></div><button class="link" id="payO" type="button"></button></section>
+  <section data-f="method"><h2><b data-t="method">Payment method</b><span></span></h2><div class="chips" id="metC"></div></section>
+  <section><h2><b id="picT"></b></h2><div class="pic"><button type="button" class="see link" data-k="see" id="thumb" hidden><img alt=""></button><label><span id="picL"></span><input type="file" accept="image/*" id="photo"></label><button type="button" class="link" id="picX" hidden></button></div><p class="note" id="picE"></p></section>
+</main>
+
+<main id="done" hidden><h2 id="okT"></h2><p class="note" id="finN" data-t="finN" hidden></p><div class="st" id="st1"></div><dl id="sum"></dl>
+  <button class="main" id="again"></button><button class="second" id="fin" data-t="fin"></button><p style="text-align:center"><button type="button" class="link" id="edit" data-t="edit"></button></p></main>
+
+<main id="sheet" class="wide" hidden><h2 class="gap" data-t="sheetT"></h2><p class="note" data-t="sheetN"></p><div class="st" id="st2"></div><div class="scroll" id="tbl" dir="ltr"></div></main>
+
+<footer id="bar"><p id="miss" role="alert" hidden></p><button class="main" id="save"></button></footer>
+
+<dialog id="dlg"><img alt="Receipt"><button class="second" id="dlgX"></button></dialog>
+<script>
+{
+const $=i=>document.getElementById(i), esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const T={
+ en:{title:'Swft expenses',date:'Date',category:'Category',listing:'Listing name',what:'Description',cost:'Cost (EGP)',paidBy:'Paid by',method:'Payment method',today:'Today',other:'Other date',area:'Other areas',more:'More',less:'Less',q:'Search: vil, brazil 24, 122A',none:'No listing matches',split:'+ Split with another unit',splitOn:'Tap every unit that shares this cost',whatP:'What was it for?',whatB:'Type what you bought',saved:'Saved as:',each:'each, saved as',rows:'rows',save:'Save expense',need:'Required',ok:'Saved',again:'Add another',fin:'Done',finT:'All done',finN:'The expense is recorded. You can close the page.',edit:'Something wrong? Edit this expense',edN:'You are editing a saved expense. It stays as it was until you save.',edX:'Leave it as it was',edS:'Save the edit',sheet:'Sheet',form:'Form',sheetT:'Saved expenses',sheetN:'Expenses saved on this phone. The same rows go to the Google Sheet.',busy:'Sending to the Google Sheet…',inS:'In the Google Sheet.',openS:'Open the Google Sheet',wait:'Not in the Google Sheet yet: {n}. Safe on this phone.',try:'Send now',fail:'Could not reach the Google Sheet. Check the internet and send again.',key:'This link does not work any more. Ask the office for a new one.',nokey:'Open the personal link you received on WhatsApp.',load:'Opening…',noNet:'No internet. Connect and try again.',retry:'Try again',noPic:'A receipt photo has not uploaded yet.',sent:'In sheet',yesS:'Yes',noS:'Waiting',empty:'No expenses yet. Save one and it shows here.',del:'Delete',paused:'paused',pic:'Receipt photo',add:'Add receipt photo',chg:'Change photo',rem:'Remove',picBad:'This photo could not be opened. Try a screenshot or another photo.',close:'Close',rec:'Receipt',yes:'Attached',no:'None',dark:'Dark display',light:'Light display',sending:'Sending…',unsent:'Not sent yet: {n}. Safe on this phone.',noPic2:'The expense was sent, but the photo has not uploaded yet.',miss:'Please complete the form first. Missing: ',prevM:'Previous month',nextM:'Next month',byMe:'Saved under your name: ',oth:'Paid from someone else\'s money',mine:'Back to my name'},
+ ar:{title:'مصاريف سويفت',date:'التاريخ',category:'النوع',listing:'الشقة',what:'الوصف',cost:'المبلغ (جنيه)',paidBy:'مين دفع',method:'طريقة الدفع',today:'النهارده',other:'تاريخ تاني',area:'مناطق تانية',more:'المزيد',less:'أقل',q:'ابحث: فيليدج أو البرازيل أو 122A',none:'مفيش شقة بالاسم ده',split:'+ قسّم على شقة تانية',splitOn:'اختار كل الشقق اللي عليها المبلغ',whatP:'المصروف ده كان لإيه؟',whatB:'اكتب اشتريت إيه',saved:'هيتسجل:',each:'لكل شقة، عدد السطور:',rows:'',save:'احفظ المصروف',need:'مطلوب',ok:'اتحفظ',again:'ضيف مصروف تاني',fin:'تمام كده',finT:'تمام، اتسجل',finN:'المصروف اتسجل. تقدر تقفل الصفحة.',edit:'في حاجة غلط؟ عدّل المصروف ده',edN:'إنت بتعدّل مصروف محفوظ. هيفضل زي ما هو لحد ما تحفظ التعديل.',edX:'سيبه زي ما كان',edS:'احفظ التعديل',sheet:'الشيت',form:'الفورم',sheetT:'المصاريف المحفوظة',sheetN:'المصاريف المحفوظة على الموبايل ده. نفس السطور بتروح للشيت.',busy:'بيتبعت للشيت…',inS:'وصل للشيت.',openS:'افتح الشيت',wait:'لسه ما وصلش للشيت: {n}. محفوظ على الموبايل.',try:'ابعت دلوقتي',fail:'مش عارف أوصل للشيت. اتأكد من النت وابعت تاني.',key:'اللينك ده مبقاش شغال. اطلب لينك جديد من المكتب.',nokey:'افتح اللينك بتاعك اللي جالك على الواتساب.',load:'بيفتح…',noNet:'مفيش نت. اتوصل بالنت وجرّب تاني.',retry:'جرّب تاني',noPic:'في صورة فاتورة لسه ما اترفعتش.',sent:'في الشيت',yesS:'أيوه',noS:'مستني',empty:'لسه مفيش مصاريف. احفظ واحد وهيظهر هنا.',del:'مسح',paused:'متوقفة',pic:'صورة الفاتورة',add:'ضيف صورة الفاتورة',chg:'غيّر الصورة',rem:'شيل الصورة',picBad:'الصورة مش بتفتح. جرّب سكرين شوت أو صورة تانية.',close:'اقفل',rec:'الفاتورة',yes:'موجودة',no:'مفيش',dark:'عرض غامق',light:'عرض فاتح',sending:'بيتبعت…',unsent:'لسه ما اتبعتش: {n}. محفوظ على الموبايل.',noPic2:'المصروف اتبعت بس الصورة لسه ما اترفعتش.',miss:'من فضلك كمّل الفورم الأول. ناقص: ',prevM:'الشهر اللي فات',nextM:'الشهر اللي جاي',byMe:'هيتسجل باسمك: ',oth:'اتدفع من فلوس حد تاني',mine:'رجّعه باسمي'}};
+// [value saved to the sheet, Arabic label, quick descriptions [saved text, Arabic label]]
+const norm=v=>v.toLowerCase().replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي');
+const CAT=[['Cleaning','تنضيف',[['clean','تنضيف'],['dusting','تلميع خفيف'],['carpet dry cleaning','غسيل سجاد']]],['Linens','مغسلة',[['laundry','غسيل'],['dry clean laundry','دراي كلين'],['linens','مفروشات']]],['Consumables','مشتريات',[]],['Maintenance','صيانة',[['plumber labour','سباك'],['electrician labour','كهربائي'],['AC maintenance','صيانة تكييف'],['key copies','نسخ مفاتيح']]],['Internet','إنترنت',[['net recharge','شحن نت'],['net bill','فاتورة نت'],['landline bill','فاتورة أرضي']]],['Electricity','كهربا',[['electricity recharge','شحن كهربا'],['electricity bill','فاتورة كهربا']]],['Furniture','أثاث وتجهيزات',[['cleaning mops','مساحات'],['wall hanger','شماعة حائط'],['lamps','لمض']]],['Registration','تسجيل وعقود',[['registration','تسجيل'],['contract photocopies','تصوير عقود']]],['Travel expenses','مواصلات',[['Uber transport','أوبر'],['delivery','توصيل']]],['Tips ','إكراميات',[['porter tip','إكرامية بواب'],['garbage collector','الزبال']]],
+ ['Utilities','مرافق',[['water bill','فاتورة مياه'],['gas bill','فاتورة غاز'],['building fees','صيانة عمارة']]],['Appliances','أجهزة',[]],['Kitchen','مطبخ',[]],['Groceries','بقالة',[]],['Breakfast','فطار',[]],['Salary','مرتبات',[['gardener salary','مرتب جنايني'],['doorman monthly','شهرية البواب']]],['Corporate','مصاريف المكتب',[]],['Marketing','تسويق',[]],['Software','برامج',[]],['Subscriptions','اشتراكات',[]],['Legal fees','مصاريف قانونية',[]],['Interior design support','ديكور',[]],['Travel allowance','بدل مواصلات',[]],['Prepaid','مدفوع مقدم',[]],['Expense','مصروف',[]],['Misc.','متنوع',[]]];
+let PAY=[]; // people, listings and the sheet address come from the script, only for a valid link
+const MET=[['Cash','كاش'],['Instapay','إنستاباي'],['Personal Credit card','كارت شخصي'],['Business Credit Card','كارت الشركة'],['Business Debit Card','كارت خصم الشركة'],['Prepaid ','مدفوع مقدم'],['Deduction','خصم']];
+// Areas in the order they show. A new area in MASTER_Listings shows after these, under the name typed there.
+const AREA={'Zamalek':'الزمالك','New Cairo':'التجمع','Sheikh Zayed':'الشيخ زايد','Heliopolis':'مصر الجديدة','Dokki':'الدقي','Maadi':'المعادي','Downtown':'وسط البلد','Gouna':'الجونة','North Coast':'الساحل','Mohandesin':'المهندسين'};
+let LST=[];
+// The only categories short-list links see. Everyone else sees all of them.
+const RUNNER_CATS=['Cleaning','Linens','Consumables','Maintenance','Electricity','Registration','Travel expenses','Utilities'];
+// The only payment methods short-list links see.
+const RUNNER_METS=['Cash','Instapay','Business Credit Card'];
+const ALL='All Listings';
+
+// The part after # in a personal link is that person's key. The script knows whose it is.
+const API='https://script.google.com/macros/s/AKfycbzYQ4kEuGuF_Sv6Z5TCNmQuHh54skE0n8rfeXVNcbzAurY3RUiPe0bybTlCgu4e9b7dMw/exec';
+const inLink=location.hash.slice(1).trim(), last_key=()=>{try{return localStorage.getItem('swftt_key')||''}catch{return ''}}, KEY=/^[0-9a-f]{32}$/.test(inLink)?inLink:inLink?'':last_key();
+if(KEY)try{localStorage.setItem('swftt_key',KEY)}catch{}
+const PRE='swftt_'+KEY.slice(0,8)+'_';
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(PRE+k))??d}catch{return d}}, keep=(k,v)=>{try{localStorage.setItem(PRE+k,JSON.stringify(v))}catch{}};
+const api=async q=>{const c=new AbortController(),w=setTimeout(()=>c.abort(),60000);try{const r=await fetch(API,{method:'POST',body:JSON.stringify({k:KEY,...q}),signal:c.signal,credentials:'omit'});const o=await r.json();if(!o.ok)throw {code:o.error};return o}finally{clearTimeout(w)}};
+let cfg=load('cfg',null), LOCKED=[], me='', gate='load';
+const use=c=>{cfg=c;me=c.me;PAY=c.pay;LOCKED=c.locked?[me]:[];LST=c.listings};if(cfg)use(cfg);
+const myLang=()=>!cfg||LOCKED.includes(me)?'ar':load('lang_'+me,'en');
+let lang=myLang(), rows=load('rows',[]), view='form', last=null;
+const fresh=()=>({date:'',category:'',units:[],split:false,what:'',cost:'',paidBy:me,other:false,method:load('method_'+me,''),photo:'',t0:0});
+let s=load('draft_'+me,null)||fresh(), moreCat=false, morePay=false, bad=[], tried=false; // tried: Save was tapped, so mark what is missing
+const t=k=>T[lang][k], ar=()=>lang==='ar';
+const lab=x=>ar()?x[1]:(x[2]&&typeof x[2]==='string'?x[2]:x[0].trim());
+const digits=v=>String(v).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/٫/g,'.').replace(/[,٬\s]/g,'');
+const amount=()=>{const c=digits(s.cost);return /^\d+(\.\d{1,2})?$/.test(c)?+c:0};
+const money=n=>n.toLocaleString('en-US',{maximumFractionDigits:2});
+// Photos are stored apart from the rows, so a full phone storage can never lose an expense.
+const pics={}, pic=id=>id?(pics[id]||load('ph_'+id,'')):'';
+const dropPic=id=>{if(id&&!rows.some(r=>r.photo===id)){delete pics[id];try{localStorage.removeItem(PRE+'ph_'+id)}catch{}}};
+// Every saved row waits here until the sheet has it. Entry ID stops a row being added twice.
+let dels=load('dels',[]), net='', queue=Promise.resolve();
+const waiting=()=>rows.filter(r=>r.sync==='wait');
+// Rows already in the sheet whose photo link is still missing. They are retried on the next save, on Send now and when the page opens.
+const noLink=()=>rows.filter(r=>r.photo&&r.sync==='ok'&&!r.pl&&pic(r.photo));
+const sync=()=>queue=queue.then(async()=>{
+  const out=waiting(), gone=[...dels];if(!cfg||!out.length&&!gone.length&&!noLink().length)return;
+  net='busy';draw();
+  try{
+    let no=0;
+    if(out.length||gone.length){
+      const a=await api({do:'save',add:out.map(({sync,pl,tbp,...r})=>({...r,photo:!!r.photo})),del:gone});
+      out.forEach(r=>{if(r.id in a.saved){r.sync='ok';r.tbp=a.saved[r.id]}});no=a.bad.length;
+      dels=dels.filter(i=>!a.gone.includes(i));keep('dels',dels);
+      const old=rows.filter(r=>r.sync==='ok'&&(!r.photo||r.pl)).slice(0,-200);rows=rows.filter(r=>!old.includes(r));keep('rows',rows);
+    }
+    for(const id of [...new Set(noLink().map(r=>r.photo))]){
+      const of=rows.filter(r=>r.photo===id&&r.sync==='ok'&&!r.pl), a=await api({do:'photo',ids:of.map(r=>r.id),data:pic(id)});
+      of.forEach(r=>r.pl=1);keep('rows',rows);if(a.url)keep('ln_'+id,a.url);pics[id]=pic(id);try{localStorage.removeItem(PRE+'ph_'+id)}catch{}
+    }
+    net=no?'fail':'ok';
+  }catch(e){net=e?.code==='key'?'key':'fail'}
+  draw();
+});
+// Who this link belongs to and the live listing names. The last good answer is kept on the phone.
+let readAt=0;
+// A replaced link: costs still waiting under this person's old link move to the new one.
+const adopt=()=>{try{
+  for(const k of Object.keys(localStorage)){const p=k.slice(0,-3);if(!/^swftt_\w{8}_cfg$/.test(k)||p===PRE||JSON.parse(localStorage.getItem(k)).me!==me)continue;
+    const all=JSON.parse(localStorage.getItem(p+'rows')||'[]'), w=all.filter(r=>r.sync==='wait'&&!rows.some(x=>x.id===r.id));if(!w.length)continue;
+    for(const id of new Set(w.map(r=>r.photo).filter(Boolean))){const ph=localStorage.getItem(p+'ph_'+id);if(ph){localStorage.setItem(PRE+'ph_'+id,ph);localStorage.removeItem(p+'ph_'+id)}}
+    rows.push(...w);localStorage.setItem(PRE+'rows',JSON.stringify(rows));localStorage.setItem(p+'rows',JSON.stringify(all.filter(r=>!w.includes(r))));
+  }}catch{}};
+const start=async()=>{
+  if(!KEY){gate='nokey';draw();return}
+  readAt=Date.now();if(!cfg){gate='load';draw()}
+  try{const c=await api({do:'start'}), first=!cfg;keep('cfg',c);use(c);if(first){lang=myLang();s=load('draft_'+me,null)||fresh();s.t0=0;adopt()}s.units=s.units.filter(u=>u===ALL||LST.some(x=>x.n===u));if(net==='key')net=''}
+  catch(e){if(e?.code==='key'){net='key';gate='key'}else gate='noNet'}
+  draw();sync();
+};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(!cfg||Date.now()-readAt>6e5)start();else if(waiting().length||dels.length||noLink().length)sync()});
+addEventListener('online',()=>cfg?sync():start());
+const unsend=l=>{dels.push(...l.filter(r=>r.id&&r.sync).map(r=>r.id));keep('dels',dels);sync()};
+const status=el=>{
+  const noPic=noLink().length>0, n=waiting().length+dels.length, k=net==='busy'?'busy':n?(['key','fail'].includes(net)?net:'wait'):net==='key'?'key':'inS', show=n||k==='key'||rows.some(r=>r.sync);
+  const lk=LOCKED.includes(me);
+  el.hidden=el.id==='st0'?!(n||noPic||k==='key')||k==='busy':el.id==='st1'&&(!show||lk&&k==='inS'&&!noPic);el.classList.toggle('bad',!['busy','inS'].includes(k));
+  el.innerHTML=show?`<p>${(lk?(k==='busy'?t('sending'):k==='inS'?'':k==='key'?t('key'):t('unsent')):t(k)).replace('{n}',n)}${noPic&&k==='inS'?' '+t(lk?'noPic2':'noPic'):''}</p>`:'';
+  if(k!=='busy'&&(n||noPic))el.innerHTML+=`<button type="button" class="link" data-k="send">${t('try')}</button> `;
+  if(!lk)el.innerHTML+=`<a class="go" target="_blank" rel="noopener" href="${esc(cfg.sheet)}">${t('openS')}</a>`;
+};
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'), day=v=>{const [y,m,d]=v.split('-').map(Number);return new Date(y,m-1,d)};
+const fmt=(d,o)=>d.toLocaleDateString(ar()?'ar-EG-u-nu-latn':'en-GB',o);
+let cal=null, ended=false; // ended: "Done" was tapped; first day of the month the calendar shows, or null when closed
+const calendar=()=>{
+  $('cal').hidden=!cal;if(!cal)return;
+  const y=cal.getFullYear(),m=cal.getMonth(),now=iso(new Date()),lead=(cal.getDay()+1)%7,len=new Date(y,m+1,0).getDate(),last_=new Date(y,m+1,1)>new Date();
+  $('cal').innerHTML=`<div class="calh"><button type="button" data-k="calm" data-v="-1" aria-label="${t('prevM')}">‹</button><span>${fmt(cal,{month:'long',year:'numeric'})}</span><button type="button" data-k="calm" data-v="1" aria-label="${t('nextM')}"${last_?' style="visibility:hidden"':''}>›</button></div><div class="calg">`
+   +[0,1,2,3,4,5,6].map(i=>`<small>${fmt(new Date(2024,5,1+i),{weekday:ar()?'narrow':'short'})}</small>`).join('')+'<i></i>'.repeat(lead)
+   +Array.from({length:len},(_,i)=>{const v=iso(new Date(y,m,i+1));return `<button type="button" data-k="day" data-v="${v}" aria-label="${fmt(day(v),{day:'numeric',month:'long',year:'numeric'})}" aria-pressed="${v===s.date}"${v>now?' disabled':''}>${i+1}</button>`}).join('')+'</div>';
+};
+const stamp=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`};
+const desc=u=>{const w=s.what.trim().replace(/\s+/g,' ');return !w?'':u&&u!==ALL&&!w.toLowerCase().startsWith(u.toLowerCase())?u+' '+w:w[0].toUpperCase()+w.slice(1)};
+const share=()=>{const c=Math.round(amount()*100),n=s.units.length||1,b=Math.floor(c/n);return Array.from({length:n},(_,i)=>(b+(i<c-b*n?1:0))/100)};
+const btn=(k,v,l,on)=>`<button type="button" data-k="${k}" data-v="${esc(v)}" aria-pressed="${!!on}">${esc(l)}</button>`;
+const more=(k,open)=>`<button type="button" class="more" data-k="${k}">${open?t('less'):t('more')}</button>`;
+const uname=n=>!ar()?n:n===ALL?'كل الشقق':LST.find(l=>l.n===n)?.r||n;
+
+function search(){ // every live listing under its area; typing narrows them and also finds paused ones
+  const w=norm($('q').value.trim()).split(/\s+/).filter(Boolean), on=n=>s.units.includes(n), hit=LST.filter(l=>w.length?w.every(x=>l.a.includes(x)):!l.p);
+  const show=LST.filter(l=>hit.includes(l)||on(l.n)), known=Object.keys(AREA), rank=g=>g?(known.indexOf(g)+1||98):99;
+  const groups=[...new Set(show.map(l=>l.g||''))].sort((a,b)=>rank(a)-rank(b));
+  $('lstC').innerHTML=(!LOCKED.includes(me)&&(!w.length||on(ALL))?`<div class="chips">${btn('unit',ALL,uname(ALL),on(ALL))}</div>`:'')+(w.length&&!hit.length?`<p class="note">${t('none')}</p>`:'')
+   +groups.map(g=>`<h3>${esc(g?ar()&&AREA[g]||g:t('area'))}</h3><div class="chips">`+show.filter(l=>(l.g||'')===g).map(l=>btn('unit',l.n,uname(l.n)+(l.p?' ('+t('paused')+')':''),on(l.n))).join('')+'</div>').join('');
+}
+function notes(){
+  $('prev').textContent=s.what.trim()?t('saved')+' '+desc(s.units[0]):'';
+  const n=s.units.length;
+  $('each').textContent=n>1&&amount()?`${money(share()[0])} ${t('each')} ${n} ${t('rows')}`:'';
+}
+const missing=()=>[!s.date&&'date',!s.category&&'category',!s.units.length&&'listing',s.what.trim().length<2&&'what',!amount()&&'cost',!s.paidBy&&'paidBy',!s.method&&'method'].filter(Boolean);
+function draw(){
+  $('gate').hidden=!!cfg;
+  if(!cfg){for(const i of ['form','bar','done','sheet','lang','view'])$(i).hidden=true;document.documentElement.lang='ar';document.documentElement.dir='rtl';$('title').textContent=t('title');$('gateT').textContent=t(gate);$('gateB').textContent=t('retry');$('gateB').hidden=gate!=='noNet';paint();return}
+  document.documentElement.lang=lang;document.documentElement.dir=ar()?'rtl':'ltr';
+  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
+  $('title').textContent=t('title');$('lang').textContent=ar()?'English':'عربي';$('view').textContent=view==='sheet'?t('form'):t('sheet');
+  $('form').hidden=view!=='form';$('bar').hidden=view!=='form';$('done').hidden=view!=='done';$('sheet').hidden=view!=='sheet';
+  const now=iso(new Date()),dl=v=>' · '+fmt(day(v),{day:'numeric',month:'long'}),oth=s.date&&s.date!==now;
+  $('dateC').innerHTML=btn('day',now,t('today')+dl(now),s.date===now)+btn('cal','',t('other')+(oth?dl(s.date):''),oth);calendar();
+  const lk=LOCKED.includes(me);if(lk&&s.category&&!RUNNER_CATS.includes(s.category))s.category='';
+  if(lk&&s.method&&!RUNNER_METS.includes(s.method))s.method='';
+  if(lk)s.units=s.units.filter(u=>u!==ALL); // short-list links always pick a listing
+  const ci=CAT.findIndex(c=>c[0]===s.category), cats=lk?CAT.filter(c=>RUNNER_CATS.includes(c[0])):CAT.filter((c,i)=>moreCat||i<10||i===ci);
+  $('view').hidden=$('lang').hidden=lk;
+  $('catC').innerHTML=cats.map(c=>btn('category',c[0],lab(c),c[0]===s.category)).join('')+(lk?'':more('moreCat',moreCat));
+  $('q').placeholder=t('q');$('q').setAttribute('aria-label',t('q'));search();
+  $('split').textContent=s.split?t('splitOn'):t('split');$('split').hidden=!s.units.length||s.units[0]===ALL;
+  $('sugC').innerHTML=(ci<0?[]:CAT[ci][2]).map(d=>btn('what',d[0],lab(d),s.what===d[0])).join('');
+  $('what').placeholder=t(s.category==='Consumables'?'whatB':'whatP');$('what').setAttribute('aria-label',t('what'));$('cost').setAttribute('aria-label',t('cost'));
+  if($('what').value!==s.what)$('what').value=s.what;
+  if($('cost').value!==s.cost)$('cost').value=s.cost;
+  const mine_=PAY.find(x=>x[0]===me), lock=LOCKED.includes(me), open=!lock||s.other;
+  $('me').textContent=lab(mine_);
+  $('payN').hidden=open;$('payN').textContent=t('byMe')+lab(mine_);$('payC').hidden=!open;
+  $('payO').hidden=!lock;$('payO').textContent=s.other?t('mine'):t('oth');
+  $('payC').innerHTML=[...PAY.filter(x=>x[0]===me&&!lock),...PAY.filter(x=>x[0]!==me)].map(p=>btn('paidBy',p[0],lab(p),p[0]===s.paidBy)).join('');
+  $('metC').innerHTML=MET.filter((m,i)=>lk?RUNNER_METS.includes(m[0]):morePay||i<4||m[0]===s.method).map(m=>btn('method',m[0],lab(m),m[0]===s.method)).join('')+(lk?'':more('morePay',morePay));
+  const gaps=missing();bad=tried?gaps:[];$('save').setAttribute('aria-disabled',!!gaps.length);
+  document.querySelectorAll('[data-f]').forEach(e=>{const b=bad.includes(e.dataset.f);e.classList.toggle('bad',b);e.querySelector('h2 span').textContent=b?t('need'):''});
+  $('miss').hidden=!bad.length;$('miss').textContent=bad.length?t('miss')+bad.map(t).join(ar()?'، ':', '):'';
+  const ph=pic(s.photo);
+  $('picT').textContent=t('pic');$('picL').textContent=ph?t('chg'):t('add');$('picX').textContent=t('rem');$('dlgX').textContent=t('close');
+  $('picX').hidden=$('thumb').hidden=!ph;$('thumb').dataset.v=s.photo||'';$('thumb').setAttribute('aria-label',t('rec'));if(ph)$('thumb').firstChild.src=ph;
+  $('save').textContent=t(s.edit?'edS':'save');$('edB').hidden=!s.edit;notes();
+  status($('st1'));status($('st2'));status($('st0'));
+  paint();
+  if(view==='done'&&last){
+    const r=last.rows;$('okT').textContent=t(ended?'finT':'ok');$('fin').hidden=$('edit').hidden=ended;$('finN').hidden=!ended||waiting().length>0;
+    $('sum').innerHTML=`<dt>${t('date')}</dt><dd>${fmt(day(r[0].date),{day:'numeric',month:'long',year:'numeric'})}</dd><dt>${t('listing')}</dt><dd>${esc(r.map(x=>uname(x.listing)).join(ar()?'، ':', '))}</dd>`+r.map(x=>`<dt>${money(x.cost)} EGP</dt><dd dir="auto">${esc(x.desc)}</dd>`).join('')+`<dt>${t('category')}</dt><dd>${esc(lab(CAT.find(c=>c[0]===r[0].category)))}</dd><dt>${t('paidBy')}</dt><dd>${esc(lab(PAY.find(c=>c[0]===r[0].paidBy)))}</dd><dt>${t('method')}</dt><dd>${esc(lab(MET.find(c=>c[0]===r[0].method)))}</dd><dt>${t('rec')}</dt><dd>${r[0].photo?t('yes'):t('no')}</dd>`;
+    $('again').textContent=t('again');
+  }
+  if(view==='sheet')$('tbl').innerHTML=rows.length?'<table><tr>'+['Month','Date','Category','Description','Cost (EGP)','Listing Name','Paid By','Payment Method','TBP by','Entered By','Receipt',t('sent'),''].map(h=>`<th>${h}</th>`).join('')+'</tr>'+rows.map((r,i)=>{const [y,m,d]=r.date.split('-');return '<tr>'+[y+' '+m,+m+'/'+ +d+'/'+y,r.category,r.desc,money(r.cost),r.listing,r.paidBy,r.method,r.tbp||'',r.by||''].map(v=>`<td dir="auto">${esc(v)}</td>`).join('')+`<td>${pic(r.photo)?`<button class="see" data-k="see" data-v="${esc(r.photo)}" aria-label="${t('rec')}"><img alt="" src="${esc(pic(r.photo))}"></button>`:load('ln_'+r.photo,'')?`<a class="go" target="_blank" rel="noopener" href="${esc(load('ln_'+r.photo,''))}">${t('rec')}</a>`:''}</td><td dir="auto">${r.sync?t(r.sync==='ok'?'yesS':'noS'):''}</td><td><button data-k="del" data-v="${i}">${t('del')}</button></td></tr>`}).reverse().join('')+'</table>':`<p dir="auto">${t('empty')}</p>`;
+  if(view==='form'&&!s.edit)keep('draft_'+me,s); // an unfinished edit is never kept, so it can't overwrite a later expense
+}
+const paint=()=>{const dk=isDark();document.documentElement.style.colorScheme=dk?'dark':'light';$('mode').innerHTML=dk?SUN:MOON;$('mode').title=t(dk?'light':'dark');$('mode').setAttribute('aria-label',$('mode').title);};
+const SUN='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/></svg>', MOON='<svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>';
+const isDark=()=>{const v=load('mode_'+me,'')||document.documentElement.dataset.theme;return v?v==='dark':matchMedia('(prefers-color-scheme:dark)').matches};
+const touch=()=>{if(!s.t0)s.t0=Date.now()};
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-k]');if(!b)return;const {k,v}=b.dataset;
+  if(k==='moreCat')moreCat=!moreCat;else if(k==='morePay')morePay=!morePay;
+  else if(k==='cal'){if(cal)cal=null;else if(b.getAttribute('aria-pressed')==='true')s.date='';else{const d=s.date?day(s.date):new Date();cal=new Date(d.getFullYear(),d.getMonth(),1)}}
+  else if(k==='calm')cal=new Date(cal.getFullYear(),cal.getMonth()+ +v,1);
+  else if(k==='day'){touch();s.date=s.date===v?'':v;cal=null;}
+  else if(k==='see'){$('dlg').firstChild.src=pic(v);$('dlg').showModal();return}
+  else if(k==='del'){const [x]=rows.splice(+v,1);keep('rows',rows);dropPic(x.photo);unsend([x])}
+  else if(k==='send'){sync();return}
+  else{touch();
+    if(k==='unit'){
+      if(s.split&&v!==ALL)s.units=s.units.includes(v)?s.units.filter(u=>u!==v):[...s.units.filter(u=>u!==ALL),v];
+      else{s.units=s.units.includes(v)?[]:[v];s.split=false}
+      $('q').value='';
+    }else{
+      if(k==='category'){const c=CAT.find(c=>c[0]===s.category);if(c&&c[2].some(d=>d[0]===s.what))s.what=''}
+      s[k]=s[k]===v?'':v;if(k==='category')moreCat=false;
+    }}
+  draw();
+});
+$('q').oninput=()=>{touch();search()};
+$('what').oninput=e=>{touch();s.what=e.target.value;draw()};
+$('cost').oninput=e=>{touch();s.cost=e.target.value;draw()};
+$('split').onclick=()=>{s.split=true;draw();$('q').focus()};
+$('gateB').onclick=start;
+addEventListener('hashchange',()=>location.reload());
+$('payO').onclick=()=>{s.other=!s.other;s.paidBy=s.other?'':me;draw()};
+$('dlgX').onclick=()=>$('dlg').close();
+$('picX').onclick=()=>{const o=s.photo;s.photo='';draw();dropPic(o)};
+$('photo').onchange=e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;touch();$('picE').textContent='';
+  const im=new Image(),u=URL.createObjectURL(f),cur=s;
+  im.onload=()=>{const k=Math.min(1,1100/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+    const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
+    if(s!==cur)return;
+    const o=s.photo,id=Date.now().toString(36);pics[id]=c.toDataURL('image/jpeg',.65);keep('ph_'+id,pics[id]);s.photo=id;draw();dropPic(o)};
+  im.onerror=()=>{URL.revokeObjectURL(u);$('picE').textContent=t('picBad')};
+  im.src=u;
+};
+$('mode').onclick=()=>{keep('mode_'+me,isDark()?'light':'dark');draw()};
+$('lang').onclick=()=>{lang=ar()?'en':'ar';keep('lang_'+me,lang);draw()};
+$('view').onclick=()=>{view=view==='sheet'?'form':'sheet';draw();scrollTo(0,0)};
+$('save').onclick=()=>{
+  tried=true;draw();
+  if(bad.length){document.querySelector(`[data-f=${bad[0]}]`).scrollIntoView();return}
+  tried=false;
+  const sh=share(), out=s.units.map((u,i)=>({date:s.date,category:s.category,desc:desc(u),cost:sh[i],listing:u,paidBy:s.paidBy,method:s.method,photo:s.photo||'',by:me,at:stamp(),sync:'wait',id:Date.now().toString(36)+Math.random().toString(36).slice(2,5)+i}));
+  if(LOCKED.includes(me)){const w=s.what.trim().replace(/\s+/g,' '), ct=CAT.find(c=>c[0]===s.category);
+    out[0].log={ids:out.map(x=>x.id),type:ct[1],listing:s.units.map(uname).join(' + '),what:(ct[2].find(d=>d[0]===s.what)||[0,w])[1],total:amount(),paid:lab(PAY.find(p=>p[0]===s.paidBy)),method:lab(MET.find(m=>m[0]===s.method))}}
+  if(s.photo&&pics[s.photo])keep('ph_'+s.photo,pics[s.photo]); // an edited expense sends its photo again
+  const old=rows.filter(x=>s.edit?.includes(x.id));rows=rows.filter(x=>!old.includes(x));ended=false;
+  last={rows:out,form:{...s,edit:null}};
+  rows.push(...out);keep('rows',rows);old.forEach(x=>dropPic(x.photo));
+  keep('method_'+me,s.method);
+  s=fresh();keep('draft_'+me,s);view='done';draw();scrollTo(0,0);if(old.length)unsend(old);else sync();
+};
+$('again').onclick=()=>{view='form';draw();scrollTo(0,0)};
+$('fin').onclick=()=>{ended=true;draw();scrollTo(0,0)};
+$('edit').onclick=()=>{s={...last.form,edit:last.rows.map(x=>x.id)};view='form';draw();scrollTo(0,0)};
+$('edX').onclick=()=>{s=fresh();tried=false;cal=null;view=last?'done':'form';draw();scrollTo(0,0)};
+s.t0=0;draw();start();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
